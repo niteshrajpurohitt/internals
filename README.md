@@ -11,7 +11,7 @@
 
 Most company blogs are buried beneath marketing announcements, product releases, webinar invites, and executive PR. Finding deep, production-tested systems engineering articles requires digging through dozens of individual sites.
 
-**Internals** aggregates and filters technical writing directly from world-class engineering teams (Cloudflare, OpenAI, Stripe, Uber, Netflix, Figma, Datadog, and 40+ more).
+**Internals** aggregates and filters technical writing directly from 35+ world-class engineering teams (Cloudflare, OpenAI, Stripe, Uber, Netflix, Figma, Datadog, and more).
 
 Every post links directly to the original publisher — zero paywalls, zero full-text scraping.
 
@@ -34,7 +34,8 @@ Every post links directly to the original publisher — zero paywalls, zero full
 - **Shareable Filter Links**: Category, company and duration filters are written to the URL (e.g. `/?category=postmortems&company=cloudflare`), so any view can be bookmarked or shared. Shared links are rendered server-side with the filters applied and get a matching page title.
 - **Following Feed**: Signed-in readers can follow companies and categories (the `+` button next to the selected filter, or **Follow** on a company/category page) and read posts from everything they follow under the **Following** tab.
 - **Category & Company Pages**: Pre-rendered, hourly-revalidated landing pages at `/category/<slug>` and `/company/<slug>` with their own titles, descriptions and canonical URLs, all listed in `sitemap.xml` for search engines.
-- **Publisher Favicon Proxy & Edge Caching**: Dedicated `/api/favicon` route serving 64px publisher icons with a 30-day edge CDN cache TTL to reduce latency and protect client privacy.
+- **Publisher Favicon Proxy & Edge Caching**: Dedicated `/api/favicon` route serving 64px publisher icons exclusively for allowlisted company domains with a 30-day edge CDN cache TTL to reduce latency and protect client privacy.
+- **Zero-Flash Light & Dark Mode**: Persistent light and dark themes powered by `next-themes` with system preference fallback and no initial paint flash.
 - **Smart Feed Interleaving**: Company-aware round-robin feed distribution that ensures high-volume publications do not dominate the main feed.
 - **Cross-Device Bookmarking**: Save articles to your private reading list with GitHub or Google authentication, featuring physics-based stacked toasts and an animated rolling saved counter.
 - **Tested Signal Filter**: A [Vitest](https://vitest.dev/) suite covers the marketing veto rules, category tagging, title/summary cleanup, filter URLs and feed interleaving.
@@ -50,7 +51,7 @@ Every post links directly to the original publisher — zero paywalls, zero full
 - **Framework**: [Next.js 16](https://nextjs.org/) (App Router, React 19, Server Components)
 - **Database & Auth**: [Supabase](https://supabase.com/) (PostgreSQL, Row Level Security, `@supabase/ssr`)
 - **Feed Ingestion**: [rss-parser](https://github.com/rbren/rss-parser) + custom scraping handlers
-- **Styling**: [Tailwind CSS v4](https://tailwindcss.com/)
+- **Styling & Theme**: [Tailwind CSS v4](https://tailwindcss.com/) & [next-themes](https://github.com/pacocoursey/next-themes)
 - **Animations**: [Motion](https://motion.dev/)
 - **Testing**: [Vitest](https://vitest.dev/)
 - **Icons**: [Lucide React](https://lucide.dev/)
@@ -108,11 +109,13 @@ npm run dev
 
 Visit [http://localhost:3000](http://localhost:3000) to view the application.
 
-### 6. Run the tests
+### 6. Run tests & checks
 
 ```bash
-npm test          # run once
-npm run test:watch # re-run on file changes
+npm test             # run test suite once
+npm run test:watch   # re-run tests on file changes
+npm run lint         # run ESLint
+npm run format:check # verify Prettier formatting
 ```
 
 ---

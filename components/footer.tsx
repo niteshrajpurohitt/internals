@@ -71,20 +71,22 @@ export function Footer() {
         {/* Topic pages: one crawlable link per category */}
         <nav
           aria-label="Topics"
-          className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-neutral-950/10 pt-4 text-[11px] dark:border-white/10"
+          className="mt-6 border-t border-neutral-950/10 pt-4 text-[11px] dark:border-white/10"
         >
-          <span className="font-bold uppercase tracking-wider text-neutral-950/40 dark:text-white/40">
+          <span className="mb-2.5 block text-[10px] font-bold uppercase tracking-wider text-neutral-950/40 dark:text-white/40">
             Topics
           </span>
-          {TOPIC_CATEGORIES.map((category) => (
-            <Link
-              key={category}
-              href={`/category/${categoryToSlug(category)}`}
-              className="transition-colors hover:text-neutral-950 dark:hover:text-white"
-            >
-              {category}
-            </Link>
-          ))}
+          <div className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
+            {TOPIC_CATEGORIES.map((category) => (
+              <Link
+                key={category}
+                href={`/category/${categoryToSlug(category)}`}
+                className="truncate transition-colors hover:text-neutral-950 dark:hover:text-white"
+              >
+                {category}
+              </Link>
+            ))}
+          </div>
         </nav>
       </Container>
 

@@ -41,6 +41,7 @@ export interface TechTextProps {
   color?: string;
   accentColor?: string;
   align?: 'left' | 'center' | 'right';
+  verticalAlign?: 'center' | 'bottom';
   reach?: number;
   softness?: number;
   dashLength?: number;
@@ -104,6 +105,7 @@ const TechText = ({
   color = 'currentColor',
   accentColor = 'currentColor',
   align = 'center',
+  verticalAlign = 'center',
   reach = 200,
   softness = 0.7,
   dashLength = 4,
@@ -132,7 +134,7 @@ const TechText = ({
 
   useEffect(() => {
     settingsRef.current = {
-      text, fontFamily, fontWeight, fontSize, letterSpacing, color, accentColor, align,
+      text, fontFamily, fontWeight, fontSize, letterSpacing, color, accentColor, align, verticalAlign,
       reach, softness, dashLength, dashGap, strokeWidth, lineStyle, reveal, specks,
       selection, labels, draggable, bounce, sweep, speed, clickKick, intro, introDuration, guides
     };
@@ -203,7 +205,7 @@ const TechText = ({
       return { image, left, top };
     };
     const ensureLayout = (s: Settings, ink: string): Word => {
-      const key = [s.text, family(s), s.fontWeight, s.fontSize, s.letterSpacing, s.align, ink, s.dashLength, s.dashGap, s.strokeWidth, s.lineStyle, width, height, dpr].join('|');
+      const key = [s.text, family(s), s.fontWeight, s.fontSize, s.letterSpacing, s.align, s.verticalAlign, ink, s.dashLength, s.dashGap, s.strokeWidth, s.lineStyle, width, height, dpr].join('|');
       if (key === layoutKey && word) return word;
       layoutKey = key;
       const wanted = fontFor(s, 64);
@@ -214,7 +216,8 @@ const TechText = ({
       const probe = scratchCtx;
       setFont(probe, s, s.fontSize);
       let m = probe.measureText(s.text);
-      const fit = Math.min(1, (width * 0.9) / Math.max(m.actualBoundingBoxLeft + m.actualBoundingBoxRight, 1), (height * 0.66) / Math.max(m.actualBoundingBoxAscent + m.actualBoundingBoxDescent, 1));
+      const heightRatio = s.verticalAlign === 'bottom' ? 0.92 : 0.66;
+      const fit = Math.min(1, (width * 0.9) / Math.max(m.actualBoundingBoxLeft + m.actualBoundingBoxRight, 1), (height * heightRatio) / Math.max(m.actualBoundingBoxAscent + m.actualBoundingBoxDescent, 1));
       const size = s.fontSize * fit;
       setFont(probe, s, size);
       m = probe.measureText(s.text);
@@ -223,7 +226,7 @@ const TechText = ({
       const margin = width * 0.05;
       const start = s.align === 'left' ? margin : s.align === 'right' ? width - margin - inkWidth : (width - inkWidth) / 2;
       const x = start + m.actualBoundingBoxLeft;
-      const baseline = (height - inkHeight) / 2 + m.actualBoundingBoxAscent;
+      const baseline = s.verticalAlign === 'bottom' ? height - m.actualBoundingBoxDescent : (height - inkHeight) / 2 + m.actualBoundingBoxAscent;
       const xHeight = baseline - probe.measureText('x').actualBoundingBoxAscent;
       const capHeight = baseline - probe.measureText('H').actualBoundingBoxAscent;
       const ascender = baseline - probe.measureText('d').actualBoundingBoxAscent;

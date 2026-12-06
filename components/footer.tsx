@@ -89,12 +89,13 @@ export function Footer() {
       </Container>
 
       {/* Full-bleed interactive wordmark */}
-      <div className="opacity-[0.15]" style={{ height: "clamp(3rem, 14vw, 12rem)" }}>
+      <div className="opacity-[0.15]" style={{ height: "clamp(4.5rem, 15vw, 12rem)" }}>
         <TechText
           text="Internals"
           fontWeight={700}
           fontSize={220}
           letterSpacing={-0.05}
+          verticalAlign="bottom"
           reveal="letter"
           dashLength={4}
           dashGap={2}

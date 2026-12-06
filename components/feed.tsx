@@ -711,7 +711,7 @@ export function Feed({
             type="button"
             onClick={loadMorePosts}
             disabled={isLoadingMore}
-            className="inline-flex h-9 min-w-36 cursor-pointer items-center justify-center border border-neutral-950 bg-neutral-950 px-7 font-mono text-xs font-bold tracking-wider text-white transition-all hover:bg-neutral-800 active:scale-98 disabled:cursor-not-allowed disabled:opacity-70 dark:border-white dark:bg-white dark:text-black dark:hover:bg-white/90"
+            className="inline-flex h-9 min-w-36 cursor-pointer items-center justify-center border border-neutral-950 bg-neutral-950 px-7 font-mono text-xs font-bold tracking-wider text-white transition-all hover:bg-neutral-800 active:scale-98 disabled:cursor-default disabled:opacity-70 dark:border-white dark:bg-white dark:text-black dark:hover:bg-white/90"
           >
             {isLoadingMore ? (
               <div

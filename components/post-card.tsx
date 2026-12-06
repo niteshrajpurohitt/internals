@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { ArrowUpRight, Bookmark } from "lucide-react";
 import { PostWithCompany } from "@/lib/types";
+import { useAuth } from "@/lib/auth-context";
 import { useBookmarks } from "@/lib/bookmark-context";
 import { getCompanyDomain } from "@/lib/company-domain";
 
@@ -68,8 +69,18 @@ function CompanyLogo({
 
 export function PostCard({ post }: PostCardProps) {
   const [isHovered, setIsHovered] = useState(false);
+  const [burstKey, setBurstKey] = useState(0);
+  const justClickedBookmarkRef = useRef(false);
+  const { user } = useAuth();
   const { isBookmarked, toggleBookmark } = useBookmarks();
   const isSaved = isBookmarked(post.id);
+
+  useEffect(() => {
+    if (isSaved && justClickedBookmarkRef.current) {
+      setBurstKey((k) => k + 1);
+    }
+    justClickedBookmarkRef.current = false;
+  }, [isSaved]);
   const company = post.company || post.companies;
   const companyName = company?.name || "Engineering";
   const safeSourceUrl =
@@ -136,6 +147,7 @@ export function PostCard({ post }: PostCardProps) {
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
+                justClickedBookmarkRef.current = Boolean(user) && !isSaved;
                 toggleBookmark(post.id);
               }}
               title={isSaved ? "Remove from saved" : "Save article"}
@@ -146,7 +158,25 @@ export function PostCard({ post }: PostCardProps) {
                   : "border-neutral-950/20 bg-white text-neutral-950/50 hover:border-neutral-950 hover:text-neutral-950 dark:border-white/20 dark:bg-[#080808] dark:text-white/50 dark:hover:border-white dark:hover:text-white"
               }`}
             >
-              <Bookmark className={`h-2.5 w-2.5 ${isSaved ? "fill-current" : ""}`} />
+              {burstKey > 0 && (
+                <motion.span
+                  key={`ring-${burstKey}`}
+                  initial={{ scale: 1, opacity: 0.8 }}
+                  animate={{ scale: 1.85, opacity: 0 }}
+                  transition={{ duration: 0.4, ease: "easeOut" }}
+                  className="pointer-events-none absolute -inset-px border border-neutral-950 dark:border-white"
+                  aria-hidden="true"
+                />
+              )}
+              <motion.span
+                key={`icon-${burstKey}`}
+                initial={burstKey > 0 ? { scale: 0.65, y: 2 } : false}
+                animate={{ scale: 1, y: 0 }}
+                transition={{ type: "spring", stiffness: 520, damping: 16 }}
+                className="inline-flex items-center justify-center"
+              >
+                <Bookmark className={`h-2.5 w-2.5 ${isSaved ? "fill-current" : ""}`} />
+              </motion.span>
             </motion.button>
 
             {/* Launch tile */}

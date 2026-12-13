@@ -1,8 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServiceSupabase } from "@/lib/supabase";
 import { fetchAllRows, hasValidBearerSecret } from "@/lib/server-utils";
-import { fetchAndParseFeed, detectCategories, isMarketingFluff, decodeHtmlEntities, cleanTitle } from "@/lib/rss";
+import {
+  fetchAndParseFeed,
+  detectCategories,
+  isMarketingFluff,
+  isDisqualifiedByUrl,
+  normalizeSourceUrl,
+  decodeHtmlEntities,
+  cleanTitle,
+} from "@/lib/rss";
 import { LANDMARK_POSTMORTEMS, LANDMARK_CLASSICS } from "@/lib/classics";
+
+function normalizeTitleKey(companyId: string, title: string): string {
+  const norm = cleanTitle(title)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+  return `${companyId}::${norm}`;
+}
 
 export const maxDuration = 60; // Allow up to 60s for full feed sync
 export const dynamic = "force-dynamic";
@@ -56,12 +72,21 @@ async function handleSync(req: NextRequest) {
   }
 
   if (isMaintenance) {
-    type PostRow = { id: string; title: string; summary: string; tags: string[]; source_url?: string };
-    const landmarkUrls = new Set([...LANDMARK_POSTMORTEMS, ...LANDMARK_CLASSICS].map((l) => l.sourceUrl));
+    type PostRow = {
+      id: string;
+      company_id: string;
+      title: string;
+      summary: string;
+      tags: string[];
+      source_url?: string;
+    };
+    const landmarkUrls = new Set(
+      [...LANDMARK_POSTMORTEMS, ...LANDMARK_CLASSICS].map((l) => normalizeSourceUrl(l.sourceUrl))
+    );
 
     // Paginate through the entire database to overcome the PostgREST 1000-row limit
     const postsResult = await fetchAllRows<PostRow>((from, to) =>
-      client.from("posts").select("id, title, summary, tags, source_url").order("id").range(from, to)
+      client.from("posts").select("id, company_id, title, summary, tags, source_url").order("id").range(from, to)
     );
     if (postsResult.error) {
       return NextResponse.json(
@@ -87,6 +112,35 @@ async function handleSync(req: NextRequest) {
     }
     const bookmarkedIds = new Set(bookmarkResult.rows.map((b) => b.post_id));
 
+    // Order posts so bookmarked, landmark, and Classics/Postmortems rows win deduplication
+    const priorityScore = (p: PostRow): number => {
+      const normUrl = normalizeSourceUrl(p.source_url || "");
+      const hasClassicOrPostmortem = (p.tags || []).some(
+        (t) => t.toLowerCase().includes("classic") || t.toLowerCase().includes("postmortem")
+      );
+      return (
+        (bookmarkedIds.has(p.id) ? 8 : 0) +
+        (landmarkUrls.has(normUrl) ? 4 : 0) +
+        (hasClassicOrPostmortem && !isDisqualifiedByUrl(p.source_url || "") ? 2 : 0)
+      );
+    };
+    const orderedPosts = [...allPosts].sort((a, b) => priorityScore(b) - priorityScore(a));
+    const seenUrls = new Set<string>();
+    const seenCompanyTitles = new Set<string>();
+    const duplicateIds = new Set<string>();
+    for (const p of orderedPosts) {
+      const normUrl = normalizeSourceUrl(p.source_url || "");
+      const titleKey = normalizeTitleKey(p.company_id, p.title);
+      if ((normUrl && seenUrls.has(normUrl)) || seenCompanyTitles.has(titleKey)) {
+        if (!bookmarkedIds.has(p.id)) {
+          duplicateIds.add(p.id);
+        }
+        continue;
+      }
+      if (normUrl) seenUrls.add(normUrl);
+      seenCompanyTitles.add(titleKey);
+    }
+
     let deletedCount = 0;
     let updatedCount = 0;
     let keptBecauseBookmarked = 0;
@@ -97,15 +151,25 @@ async function handleSync(req: NextRequest) {
       const batch = allPosts.slice(i, i + 50);
       await Promise.all(
         batch.map(async (p) => {
+          if (duplicateIds.has(p.id)) {
+            const { error } = await client.from("posts").delete().eq("id", p.id);
+            if (error) failedOperations.push(`delete ${p.id}: ${error.message}`);
+            else deletedCount++;
+            return;
+          }
+
           const cleanedTitle = cleanTitle(p.title);
           const decodedSummary = decodeHtmlEntities(p.summary || "");
+          const normUrl = normalizeSourceUrl(p.source_url || "");
+          const urlDisqualified = isDisqualifiedByUrl(p.source_url || "");
 
-          // 1. Ironclad Classics & Postmortems Immunity Shield: NEVER delete landmark articles
+          // 1. Ironclad Classics & Postmortems Immunity Shield: NEVER delete valid landmark articles
           const isImmune =
-            Boolean(p.source_url && landmarkUrls.has(p.source_url)) ||
-            (p.tags || []).some(
-              (t) => t.toLowerCase().includes("classic") || t.toLowerCase().includes("postmortem")
-            );
+            landmarkUrls.has(normUrl) ||
+            (!urlDisqualified &&
+              (p.tags || []).some(
+                (t) => t.toLowerCase().includes("classic") || t.toLowerCase().includes("postmortem")
+              ));
 
           if (isImmune) {
             const newTags = detectCategories(cleanedTitle, decodedSummary, p.tags || []);
@@ -131,9 +195,10 @@ async function handleSync(req: NextRequest) {
             return;
           }
 
-          // 2. Check against veto patterns and quality gates for general posts
+          // 2. Check against URL vetoes, title/content vetoes, and quality gates
           const newTags = detectCategories(cleanedTitle, decodedSummary, p.tags || []);
           const shouldDelete =
+            urlDisqualified ||
             isMarketingFluff(cleanedTitle, decodedSummary) ||
             isMarketingFluff(p.title, p.summary || "") ||
             !newTags ||
@@ -221,6 +286,10 @@ async function handleSync(req: NextRequest) {
       .from("companies")
       .update({ feed_url: "https://www.fastly.com/blog_rss.xml" })
       .eq("slug", "fastly"),
+    client
+      .from("companies")
+      .update({ feed_url: "https://www.datadoghq.com/blog/engineering/index.xml" })
+      .eq("slug", "datadog"),
   ]);
 
   // Ensure all tier-1 web & platform and landmark companies exist in the database
@@ -307,8 +376,9 @@ async function handleSync(req: NextRequest) {
   // 4. Fetch all existing source URLs to prevent duplicate insertions
   //    Paginated: a single select is capped at 1000 rows by PostgREST, which made
   //    every post beyond the first 1000 look "new" on each run.
-  const existingResult = await fetchAllRows<{ source_url: string }>((from, to) =>
-    client.from("posts").select("source_url").order("source_url").range(from, to)
+  const existingResult = await fetchAllRows<{ company_id: string; title: string; source_url: string }>(
+    (from, to) =>
+      client.from("posts").select("company_id, title, source_url").order("source_url").range(from, to)
   );
 
   if (existingResult.error) {
@@ -318,7 +388,13 @@ async function handleSync(req: NextRequest) {
     );
   }
 
-  const existingUrls = new Set<string>(existingResult.rows.map((p) => p.source_url));
+  const existingUrls = new Set<string>();
+  const existingCompanyTitles = new Set<string>();
+  for (const p of existingResult.rows) {
+    existingUrls.add(p.source_url);
+    existingUrls.add(normalizeSourceUrl(p.source_url));
+    existingCompanyTitles.add(normalizeTitleKey(p.company_id, p.title));
+  }
 
   const stats = {
     companies_scanned: companiesWithFeeds.length,
@@ -342,13 +418,21 @@ async function handleSync(req: NextRequest) {
   // 4b. Seed Landmark Postmortems & Classics into database if not yet present
   const allLandmarks = [...LANDMARK_POSTMORTEMS, ...LANDMARK_CLASSICS];
   for (const landmark of allLandmarks) {
-    if (existingUrls.has(landmark.sourceUrl)) {
+    const normLandmarkUrl = normalizeSourceUrl(landmark.sourceUrl);
+    if (existingUrls.has(normLandmarkUrl) || existingUrls.has(landmark.sourceUrl)) {
       continue;
     }
     const compId = companySlugToId.get(landmark.companySlug);
     if (!compId) continue;
 
+    const titleKey = normalizeTitleKey(compId, landmark.title);
+    if (existingCompanyTitles.has(titleKey)) {
+      continue;
+    }
+
     existingUrls.add(landmark.sourceUrl);
+    existingUrls.add(normLandmarkUrl);
+    existingCompanyTitles.add(titleKey);
     newRecordsToInsert.push({
       company_id: compId,
       title: landmark.title,
@@ -376,13 +460,21 @@ async function handleSync(req: NextRequest) {
           const items = await fetchAndParseFeed(company.feed_url, existingUrls);
 
           for (const item of items) {
-            if (existingUrls.has(item.source_url)) {
+            const normUrl = normalizeSourceUrl(item.source_url);
+            const titleKey = normalizeTitleKey(company.id, item.title);
+            if (
+              existingUrls.has(normUrl) ||
+              existingUrls.has(item.source_url) ||
+              existingCompanyTitles.has(titleKey)
+            ) {
               stats.duplicates_skipped++;
               continue;
             }
 
             // Mark as tracked to prevent duplicates within the same batch
             existingUrls.add(item.source_url);
+            existingUrls.add(normUrl);
+            existingCompanyTitles.add(titleKey);
 
             newRecordsToInsert.push({
               company_id: company.id,

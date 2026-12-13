@@ -100,7 +100,7 @@ INSERT INTO public.companies (name, slug, website_url, feed_url) VALUES
 ('Fly.io', 'flyio', 'https://fly.io/blog/', 'https://fly.io/blog/feed.xml'),
 ('Discord', 'discord', 'https://discord.com/blog', 'https://discord.com/blog/rss.xml'),
 ('Tailscale', 'tailscale', 'https://tailscale.com/blog', 'https://tailscale.com/blog/index.xml'),
-('Datadog', 'datadog', 'https://www.datadoghq.com/blog/', 'https://www.datadoghq.com/blog/index.xml'),
+('Datadog', 'datadog', 'https://www.datadoghq.com/blog/', 'https://www.datadoghq.com/blog/engineering/index.xml'),
 ('Meta Engineering', 'meta', 'https://engineering.fb.com/', 'https://engineering.fb.com/feed/'),
 ('AWS Architecture', 'aws', 'https://aws.amazon.com/blogs/architecture/', 'https://aws.amazon.com/blogs/architecture/feed/'),
 
@@ -160,13 +160,13 @@ INSERT INTO public.posts (
 )
 SELECT 
     c.id,
-    'Scaling Distributed KV Caching Across Multi-Cluster GPU Infrastructure',
-    'scaling-distributed-kv-caching',
+    'Scaling Kubernetes to 7,500 Nodes for Deep Learning Infrastructure',
+    'scaling-kubernetes-to-7500-nodes',
     'https://openai.com/index/scaling-kubernetes-to-7500-nodes/',
-    'A comprehensive exploration of multi-tenant KV cache offloading across PCIe and InfiniBand fabrics. Reduces TTFT (Time-To-First-Token) by 64% while maintaining strict memory locality under burst token requests.',
-    ARRAY['AI / Systems', 'Distributed Systems', 'GPU', 'Kubernetes'],
-    '8 min read',
-    NOW() - INTERVAL '1 day'
+    'OpenAI''s foundational infrastructure paper explaining how they scaled a single Kubernetes cluster to 7,500 bare-metal nodes for large-scale GPU training, overcoming iptables bottlenecks, Calico BGP limits, and etcd transaction contention.',
+    ARRAY['Classics', 'Infrastructure & Cloud', 'Distributed Systems', 'Kubernetes'],
+    '10 min read',
+    '2021-01-26 16:00:00+00'::timestamptz
 FROM public.companies c WHERE c.slug = 'openai'
 ON CONFLICT (source_url) DO NOTHING;
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  calculateTechnicalScore,
   cleanHtmlSummary,
   cleanTitle,
   decodeHtmlEntities,
@@ -7,8 +8,10 @@ import {
   DEFAULT_READ_TIME,
   estimateReadTime,
   generateSlug,
+  isDisqualifiedByUrl,
   isDisqualifiedByVeto,
   isTechnicalEngineeringArticle,
+  normalizeSourceUrl,
 } from "@/lib/rss";
 
 // A realistic teaser summary so the "empty / too short summary" gate doesn't decide the result.
@@ -214,5 +217,119 @@ describe("generateSlug", () => {
 
   it("is at most 80 characters", () => {
     expect(generateSlug("a ".repeat(100)).length).toBeLessThanOrEqual(80);
+  });
+});
+
+describe("normalizeSourceUrl & isDisqualifiedByUrl", () => {
+  it("normalizes trailing slashes, host case, hashes, and tracking params", () => {
+    expect(normalizeSourceUrl("https://OpenAI.com/index/march-20-chatgpt-outage/#top")).toBe(
+      "https://openai.com/index/march-20-chatgpt-outage"
+    );
+    expect(normalizeSourceUrl("https://openai.com/index/march-20-chatgpt-outage?utm_source=rss")).toBe(
+      "https://openai.com/index/march-20-chatgpt-outage"
+    );
+    expect(
+      normalizeSourceUrl("https://netflixtechblog.com/some-post-123?source=rss----2615bd06b42e---4")
+    ).toBe("https://netflixtechblog.com/some-post-123");
+  });
+
+  it("rejects homepage-only URLs and non-engineering paths", () => {
+    expect(isDisqualifiedByUrl("https://slack.engineering/")).toBe(true);
+    expect(isDisqualifiedByUrl("https://netflixtechblog.com/")).toBe(true);
+    expect(isDisqualifiedByUrl("https://openai.com/business/customer-stories/godaddy")).toBe(true);
+    expect(isDisqualifiedByUrl("https://openai.com/form/stargate-infrastructure")).toBe(true);
+    expect(isDisqualifiedByUrl("https://openai.com/global-affairs/response-to-department-of-energy")).toBe(
+      true
+    );
+    expect(isDisqualifiedByUrl("https://huggingface.co/blog/inference-providers-cohere")).toBe(true);
+    expect(isDisqualifiedByUrl("https://www.datadoghq.com/blog/monitor-google-cloud-run-jobs/")).toBe(true);
+  });
+
+  it("allows valid engineering article URLs", () => {
+    expect(isDisqualifiedByUrl("https://www.datadoghq.com/blog/engineering/async-python-profiler/")).toBe(
+      false
+    );
+    expect(isDisqualifiedByUrl("https://openai.com/index/scaling-postgresql")).toBe(false);
+  });
+});
+
+describe("regression tests for ingested non-engineering loopholes", () => {
+  const regressionVetoTitles = [
+    "What’s new in the ClickHouse Grafana plugin 4.25",
+    "Static Publishing on Fastly Compute: What’s New in v8",
+    "Neki update: $50 Metal, read-only replicas, Azure, and more",
+    "The Vercel AI Accelerator is back with $6m in credits",
+    "Tigerbeetle Raises $6.4M to Power the Future of Financial Accounting Infrastructure",
+    "Synadia and TigerBeetle Pledge $512,000 to the Zig Software Foundation",
+    "OpenAI appoints Dan Driscoll as Senior Counselor for National Security Modernization",
+    "Talha Tariq joins Vercel as CTO of Security",
+    "How we built the Figma design team",
+    "PlanetScale ranks #24 in Deloitte's Technology Fast 500",
+    "Vercel achieves ISO 27001:2013 certification to further strengthen commitment to security",
+    "Figma achieves C5 accreditation, strengthening cloud security for customers across the DACH region",
+    "Sam Altman’s remarks at the United Nations Security Council",
+    "Baseten on Hugging Face Inference Providers 🔥",
+    "ClickHouse release 26.11",
+    "Built-in durability: Introducing Workflow Development Kit",
+    "Using wearables to enable cardiovascular-kidney-metabolic (CKM) risk profiling for personalized coaching",
+    "Hard-braking events as indicators of road segment crash risk",
+    "Reducing EV range anxiety: How a simple AI model predicts port availability",
+  ];
+
+  for (const title of regressionVetoTitles) {
+    it(`vetoes ${title}`, () => {
+      expect(isDisqualifiedByVeto(title)).toBe(true);
+    });
+  }
+
+  it("does not auto-pass self-referential company names or polysemous single words", () => {
+    expect(
+      isTechnicalEngineeringArticle(
+        "ClickHouse expands AWS strategic collaboration",
+        "Expanding enterprise commercial offerings across global cloud regions."
+      )
+    ).toBe(false);
+    expect(
+      isTechnicalEngineeringArticle(
+        "OpenAI Red Teaming Network",
+        "We are announcing an open call for domain experts to join our network."
+      )
+    ).toBe(false);
+    expect(
+      isTechnicalEngineeringArticle(
+        "Stargate Infrastructure",
+        "Submit your interest to partner with our team on future initiatives."
+      )
+    ).toBe(false);
+  });
+
+  it("rejects category-only Google Research descriptions without real summaries", () => {
+    expect(
+      isTechnicalEngineeringArticle("Optimizing cloud economics with linear elastic caching", "Cloud Computing")
+    ).toBe(false);
+    expect(calculateTechnicalScore("Hard-braking events as indicators of road segment crash risk", "")).toBe(
+      0
+    );
+  });
+
+  it("keeps legitimate company engineering posts", () => {
+    expect(
+      isTechnicalEngineeringArticle(
+        "Gorilla: A Fast, Scalable, In-Memory Time Series Database",
+        "The architecture of Gorilla, compressing 64-bit floating point time-series data."
+      )
+    ).toBe(true);
+    expect(
+      isTechnicalEngineeringArticle(
+        "A Database Without Dynamic Memory Allocation",
+        "TigerBeetle allocates no memory after startup using static allocation in Zig."
+      )
+    ).toBe(true);
+    expect(
+      isTechnicalEngineeringArticle(
+        "Scaling PostgreSQL to power 800 million ChatGPT users",
+        "An inside look at how OpenAI scaled PostgreSQL to millions of queries per second using replicas and caching."
+      )
+    ).toBe(true);
   });
 });

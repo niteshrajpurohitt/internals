@@ -9,55 +9,178 @@ const parser = new Parser({
   },
 });
 
-// 1. Strict Title-Only Vetoes: immediate rejection of marketing headlines, product launch PR, changelogs, events, and HR
+function normalizeTypography(text: string): string {
+  return text.replace(/[’‘]/g, "'").replace(/[“”]/g, '"');
+}
+
+const TRACKING_QUERY_PARAMS = new Set(["fbclid", "gclid", "mc_cid", "mc_eid", "ref"]);
+
+export function normalizeSourceUrl(rawUrl: string): string {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return "";
+  try {
+    const parsed = new URL(trimmed);
+    parsed.hash = "";
+    for (const key of Array.from(parsed.searchParams.keys())) {
+      const lowerKey = key.toLowerCase();
+      if (
+        lowerKey.startsWith("utm_") ||
+        TRACKING_QUERY_PARAMS.has(lowerKey) ||
+        (lowerKey === "source" && (parsed.searchParams.get(key) || "").toLowerCase().startsWith("rss"))
+      ) {
+        parsed.searchParams.delete(key);
+      }
+    }
+    const pathname = parsed.pathname.replace(/\/+$/, "") || "/";
+    const search = parsed.searchParams.toString();
+    return `${parsed.protocol.toLowerCase()}//${parsed.host.toLowerCase()}${pathname}${search ? `?${search}` : ""}`;
+  } catch {
+    return trimmed.replace(/\/+$/, "").toLowerCase();
+  }
+}
+
+const URL_VETO_SUBSTRINGS = [
+  "/changelog",
+  "/releases/",
+  "/release-notes/",
+  "/press/",
+  "/announcements/",
+  "disrupting-malicious-uses-of-ai",
+  "/business/",
+  "/customer-stories/",
+  "/case-studies/",
+  "-case-study",
+  "/ads/customers/",
+  "/form/",
+  "/global-affairs/",
+  "/news-insights/company-news/",
+  "-webinar",
+  "cx-spotlight",
+  "employee-spotlight",
+  "intern-spotlight",
+  "intern-experience",
+  "interest-form",
+  "iso-27001",
+  "iso-iec-42001",
+  "c5-accreditation",
+  "series-seed-announcement",
+  "-series-a",
+  "-series-b",
+  "-series-c",
+  "-to-acquire-",
+  "-is-acquiring-",
+  "joins-supabase",
+  "joins-hf",
+  "config-2026-recap",
+  "accelerator-recap",
+  "-cohort",
+  "ai-accelerator",
+  "deloittes-technology-fast-500",
+  "inference-providers-",
+];
+
+export function isDisqualifiedByUrl(rawUrl: string): boolean {
+  const trimmed = rawUrl.trim();
+  if (!trimmed || !trimmed.startsWith("http")) return true;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.pathname === "/" || parsed.pathname === "") {
+      return true;
+    }
+    const lowerHost = parsed.hostname.toLowerCase();
+    const lowerPath = parsed.pathname.toLowerCase();
+    // Datadog's main /blog/ feed is mostly product/integration marketing; only /blog/engineering/ is engineering
+    if (
+      lowerHost.endsWith("datadoghq.com") &&
+      lowerPath.startsWith("/blog/") &&
+      !lowerPath.startsWith("/blog/engineering/")
+    ) {
+      return true;
+    }
+    const target = `${lowerPath}${parsed.search.toLowerCase()}`;
+    return URL_VETO_SUBSTRINGS.some((sub) => target.includes(sub));
+  } catch {
+    return true;
+  }
+}
+
+// 1a. Hard Title Vetoes: NEVER exempted even when a title starts with "How we built..."
+const HARD_TITLE_VETO_PATTERNS: RegExp[] = [
+  // Forms, Public Policy, Geopolitics, Lobbying & Off-Topic Research
+  /\b(interest\s+form|public\s+policy|policy\s+agenda|political\s+advocacy|tech\s+policy|industrial\s+policy|government\s+relations|national\s+security\s+(?:partnerships?|modernization))\b/i,
+  /\b(tariffs?\s+campaign|influence\s+(?:activity|content\s+network)|regulatory\s+framework|societal\s+resilience|advocacy\s+agenda|amicus\s+brief)\b/i,
+  /\b(economic\s+research\s+exchange|funding\s+grants?|grant\s+program|fellowship\s+program|teen\s+development)\b/i,
+  /\b(gambling\s+spam\s+network|political\s+commenting\s+network|disrupting\s+malicious\s+uses\s+of\s+ai)\b/i,
+  /\b(united\s+nations|security\s+council|governor\s+[a-z]+|department\s+of\s+energy|democratic\s+oversight|joint\s+statement|effingham\s+county)\b/i,
+  /\b(disclosure\s+policy|outbound\s+coordinated\s+disclosure)\b/i,
+  /\b(scaling\s+social\s+science|scaling\s+ai\s+for\s+everyone|scaling\s+ai\s+literacy|scaling\s+accounting|setting\s+a\s+new\s+standard\s+for\s+responsible\s+ai)\b/i,
+  /\b(cardiovascular|kidney-metabolic|road\s+segment\s+crash|ev\s+range\s+anxiety|port\s+availability)\b/i,
+
+  // HR, Executive Hires, Team-Building, Spotlights & Career Profiles
+  /\b(design\s+team|marketing\s+team|sales\s+team|intern\s+experience|intern\s+spotlight|life\s+at\s+[A-Z]|meet\s+the\s+team|employee\s+spotlight|cx\s+spotlight|customer\s+experience\s+spotlight|why\s+i\s+joined|we\s+are\s+hiring|exit\s+interview|interview\s+questions|dream\s+job|forward\s+deployed\s+engineers|leads\s+r&d\s+at)\b/i,
+  /\b(appointed\s+as|appoints\s+.+\s+as|joins\s+(?:[\w.-]+\s+)?as|executive\s+team|welcoming\s+our\s+new|hires?\s+as|c-suite)\b/i,
+
+  // Compliance, Certifications, Analyst Awards, Funding, M&A & Commercial Deals
+  /\b(iso(?:\/iec)?\s*\d+|c5\s+accreditation|fedramp\s+high|certification|deloitte|technology\s+fast\s+\d+|named\s+a\s+leader\s+in\s+gartner|forrester\s+wave|magic\s+quadrant|gartner.*report)\b/i,
+  /\b(series\s+[a-f]|funding\s+round|valuation|ipo|seed\s+round|venture\s+round|capital\s+raised|raises?\s+\$\d+|pledge[sd]?\s+\$\d+|earnings\s+call|shareholder\s+letter|quarterly\s+results|financial\s+results|fiscal\s+year)\b/i,
+  /\b(strategic\s+(?:collaboration|partnership|alliance)|commercial\s+agreement|enterprise\s+agreement|is\s+acquiring|to\s+acquire|acquires|acquisition\s+of|joins\s+(?:supabase|[\w.-]+\s+to\s+accelerate)|is\s+joining\s+hugging\s+face|\bpartnership\b)\b/i,
+
+  // Customer Case Studies & Sales Marketing
+  /^how\s+(?!we\b|our\b|openai\b|discord\b|stripe\b|shopify\b|uber\b|canva\b|tailscale\b|linkedin\b|turbopack\b|turborepo\b|v0\b|linear\b|scylladb\b|clickhouse\b|supabase\b|cockroachdb\b|datadog\b|netflix\b|meta\b|aws\b|cloudflare\b|fastly\b|crowdstrike\b|github\b|gitlab\b|atlassian\b|slack\b|figma\b|vercel\b|planetscale\b|duckdb\b|fly\.io\b|fly\b|airbnb\b|spotify\b|google\b|anthropic\b|tigerbeetle\b|react\b|chrome\b|evil\s+martians\b|37signals\b|whatsapp\b|migrating\b)[\w\s.'-]+\s+(shipped|grew|delivers|powers|moved|built|scaled|protects|runs|uses|is\s+using|transforms|accelerates|chose|improved|reimagines|streamlines|replaces|replaced|modernizes|ships|serves|manages|cuts?|observes|captures|migrated|completed|defends|turns|brings|keeps|is\s+scaling|is\s+building|streams|achieved|eliminated)\b/i,
+  /^how\s+(?:openai|vercel|figma|clickhouse|cockroachdb|supabase|datadog|fastly|scylladb|aws|hugging\s+face)\s+helped\b/i,
+  /\b(customer\s+story|customer\s+spotlight|customer\s+success|client\s+story|case\s+study|conversion\s+optimization)\b/i,
+  /\b(accelerates?\s+[\w\s-]+by\s+\d+x|cuts?\s+[\w\s-]+(?:costs?|time)\s+by\s+(?:up\s+to\s+)?\d+%|free\s+trials?\s+by\s+\d+%|more\s+organic\s+clicks|10\s+reasons\s+.+\s+choose\s+|why\s+\w+\s+can't\s+match\s+|wins\s+at\s+real-time\s+analytics|a\s+sports\s+betting\s+app\s+saved|two\s+betting\s+platforms|two\s+startups\s+at\s+global\s+scale|8\s+ai\s+use\s+cases|three\s+fintech\s+companies|largest\s+expansion\s+of\s+clickhouse|unifies\s+enterprise\s+ai\s+data\s+stack)\b/i,
+  /^[\w.'-]+:\s+.*(?:with\s+(?:vercel|clickhouse|cockroachdb|scylladb)|scaling\s+a\s+powerful\s+documentation)/i,
+  /\bfrom\s+[\w\s]+\s+to\s+[\w\s]+:\s+how\s+(?!we\b|openai\b|vercel\b|figma\b|slack\b|stripe\b|discord\b|shopify\b|netflix\b|uber\b|airbnb\b|meta\b|cloudflare\b|github\b)/i,
+  /\b(delivering\s+llm-powered|building\s+agricultural\s+database|embedding\s+ai\s+into\s+developer\s+software|polimill\s+builds|blue\s+j's\s+approach|consensus\s+accelerates|ntt\s+data\s+group\s+cuts|flipsnack\s+grows|serhant\.'s\s+playbook|built\s+to\s+scale:\s+how\s+(?!we\b)|into\s+the\s+enterprise)\b/i,
+];
+
+// 1b. Loose Title Vetoes: immediate rejection of marketing headlines, product launch PR, changelogs, and events
 const TITLE_VETO_PATTERNS: RegExp[] = [
   // General Availability & Feature Rollout Headlines
   /\b(now generally available|generally available( on| in| across)?|general availability|\bGA\b)\b/i,
-  /\b(now available( on| in| for| across)?|is now available|now in (preview|beta|early access))\b/i,
+  /\b(now available( on| in| for| across)?|is now available|now in (?:research |public |open )?(?:preview|beta|alpha|early access)|(?:public|private|open)\s+(?:preview|beta|alpha)|v\d+\.\d+\s+alpha)\b/i,
   /\b(available on [a-zA-Z\s]*(gateway|marketplace|catalog|hub|cloud))\b/i,
   /\b(introducing support for|added support for|now supported on|now live on)\b/i,
   /\b[a-zA-Z0-9\s]+\s+[0-9]+\.[0-9]+\s+(is\s+)?now available\b/i,
 
-  // Product / Feature Launch Announcements & Changelogs
-  /^(announcing|introducing|meet|welcome to|new in)\b/i,
-  /\b(what's new in|monthly roundup|weekly roundup|quarterly update|product update|changelog|release notes)\b/i,
+  // Product / Feature Launch Announcements, Tutorials & Changelogs
+  /(?:^|:\s*)(announcing|introducing|meet|welcome to|new in)\b/i,
+  /^welcome\s+gemma\b/i,
+  /^getting\s+started\s+with\b/i,
+  /\b(what's new in|monthly roundup|weekly roundup|quarterly update|product update|changelog|release notes|release\s+\d{2}\.\d+|availability report|api updates)\b/i,
   /\b(this release (targets|introduces|brings|adds|fixes))\b/i,
   /^v?[0-9]+\.[0-9]+/i,
   /^release\s+v/i,
   /^announcing\s+[\w\s.-]+\s+v?[0-9]+\.[0-9]+/i,
+  /^(?:ai|workflow|chat)\s+sdk\s+\d+/i,
+  /\bv?\d+\.\d+(?:\.\d+)?\s*(?::\s+\d|is\s+here\b|is\s+out\b)/i,
   /merge\s+pull\s+request/i,
   /release\s+changelog/i,
+  /\b(on\s+hugging\s+face\s+inference\s+providers|official\s+(?:chatgpt\s+app|claude\s+connector|[\w\s]+\s+sdks?\s+for)|is\s+now\s+on\s+postgres|coming\s+to\s+the\s+vercel\s+marketplace|joins\s+aws\s+marketplace|linked\s+billing|customer\s+notifications\s+for|inference\s+for\s+pros)\b/i,
 
-  // Corporate PR, Deal Announcements, Partnerships & Funding
+  // Corporate PR, Partnerships & Office Openings
   /\b(partner(s|ed|ing)?\s+(with|for|to)|partnership\s+(with|to|for)|join forces|teams? up with|teaming up with|\bx\s+[A-Z][a-zA-Z0-9]+)\b/i,
-  /\b(strategic partnership|content partnership|partner network|commercial agreement|strategic alliance|enterprise agreement|sovereign enterprise|for enterprise|for enterprise apps)\b/i,
+  /\b(partner network|sovereign enterprise|for enterprise|for enterprise apps)\b/i,
   // Office/campus openings. Kept narrow (max one word between, no "center") so that
   // infrastructure posts like "Building a new data center network" are not vetoed.
   /\b(opens?|opening|new)\s+(?:[a-zA-Z]+\s+)?(hub|office|offices|headquarters|campus)\b/i,
-  /\b(series\s+[a-f]|funding round|valuation|ipo|seed round|venture round|capital raised)\b/i,
-  /\b(appointed as|joins as|executive team|welcoming our new|hires? as|c-suite)\b/i,
-  /\b(earnings call|shareholder letter|quarterly results|financial results|fiscal year)\b/i,
   /\b(terms of service update|privacy policy update|brand refresh|new logo|rebrand)\b/i,
   /\b(collaborate to (reimagine|transform|bring)|collaborator for (our|creative|sales|cfo))\b/i,
   /\b(bring [a-zA-Z\s]+ to all citizens)\b/i,
 
-  // Public Policy, Government & Regulatory Affairs
-  /\b(public policy|policy agenda|political advocacy|tech policy|industrial policy|government relations|national security partnerships?)\b/i,
-  /\b(tariffs? campaign|influence activity|regulatory framework|societal resilience|advocacy agenda|amicus brief)\b/i,
-  /\b(economic research exchange|funding grants?|grant program|fellowship program|teen development)\b/i,
-  /\b(gambling spam network|political commenting network|disrupting malicious uses of ai)\b/i,
-
-  // Customer Marketing, Promotional & Sales Case Studies
-  /^how\s+(?!we\b|openai\b|discord\b|stripe\b|shopify\b|uber\b|canva\b|tailscale\b|linkedin\b|turbopack\b|turborepo\b|v0\b|linear\b|scylladb\b|clickhouse\b|supabase\b|cockroachdb\b|datadog\b|netflix\b|meta\b|aws\b|cloudflare\b|fastly\b|crowdstrike\b|github\b|gitlab\b|atlassian\b|migrating\b)[\w\s.-]+\s+(shipped|grew|delivers|powers|moved|built|scaled|protects|runs|uses|is using|transforms|accelerates with|chose|improved|reimagines|streamlines|replaces|replaced|modernizes|ships|serves|manages)\b/i,
-  /\b(customer story|customer spotlight|customer success|client story|case study)\b/i,
-  /\b(pricing change|price update|discount|lower pricing|reduced pricing|cutting\s+.*prices|price reduction|new pricing|price decrease|price increase|black friday|cyber monday|\$[0-9]+\s+metal|improved infrastructure pricing)\b/i,
+  // Pricing, Sales & Store Promos (note: whitespace/$ boundary instead of broken \b$)
+  /\b(pricing change|price update|discount|lower pricing|reduced pricing|cutting\s+.*prices|price reduction|new pricing|price decrease|price increase|black friday|cyber monday|improved infrastructure pricing)\b/i,
+  /(?:^|\s)\$[0-9]+\s+metal\b/i,
   /\b(training subscription|ai competency|university course|rust shop|20% sale|store sale|sale on most items|merch)\b/i,
-  /\b(acquires|acquisition of|joins [a-zA-Z]+ to accelerate)\b/i,
 
-  // Events, Conferences, Talks, Webinars & Podcasts
-  /\b(webinar|conference recap|visit our booth|fireside chat|panel discussion|roundtable|watch the recording|podcast episode|ship\s+202[0-9]\s+recap|p99 conf|summit|keynote|roachfest|conference preview|security roundup|hackathon|\$1m|bounty)\b/i,
-  /\b(named a leader in gartner|forrester wave|magic quadrant|gartner.*report)\b/i,
-  /\b(intern spotlight|life at\s+[A-Z]|meet the team|employee spotlight|cx spotlight|why i joined|we are hiring|exit interview)\b/i,
+  // Events, Conferences, Talks, Webinars, Accelerators & Podcasts
+  /\b(webinar|conference recap|visit our booth|fireside chat|panel discussion|roundtable|watch the recording|podcast episode|ship\s+202[0-9]\s+recap|p99 conf|summit|keynote|roachfest|conference preview|security roundup|hackathon|bounty|user\s+group\s+workshop|afrotech|re:invent|config\s+202\d|accelerator|cohort|skills\s+night|new\s+grads\s+tokens)\b/i,
+  /(?:^|\s)\$1m\b|(?:^|\s)\$[0-9]+m\s+in\s+credits\b/i,
+
+  // End-user product guides, product marketing pitches & non-engineering essays
+  /\b(prototyping\s+with\s+canvas|writing\s+with\s+canvas|explore\s+the\s+codex|helps\s+keep\s+your\s+[\w\s]+\s+account\s+safe|working\s+remotely,\s+staying\s+connected|who\s+can\s+write\s+to\s+your\s+aws\s+database|sovereign\s+ai\s+starts|the\s+nlp\s+course\s+is\s+becoming|inclusive\s+classroom|the\s+future\s+of\s+design\s+is\s+code\s+and\s+canvas|bringing\s+figma\s+make\s+to\s+the\s+canvas|agents,\s+meet\s+the\s+figma\s+canvas|workflow\s+lab:|automate\s+cockroachdb\s+operations\s+with\s+ai\s+using\s+cockroach\s+university|tech\s+leaders\s+know\s+ai\s+is\s+scaling|the\s+state\s+of\s+production\s+ai|agent\s+responsibly)\b/i,
+  /\b(?:with\s+datadog(?:\s|$)|in\s+datadog(?:\s|$)|datadog\s+(?:observability\s+pipelines|crown\s+jewels|agent\s+observability|code\s+security|rum|mcp\s+server|ai\s+gateway|ci\/cd\s+optimization|iac\s+security|incident\s+response|instrumentation|experiments))\b/i,
 ];
 
 // 2. High-Confidence Content-Only Vetoes: applied to body summary to reject non-technical articles without false-vetoing technical posts
@@ -66,7 +189,8 @@ const CONTENT_VETO_PATTERNS: RegExp[] = [
   /\b(robot exposure index|physical job tasks|jobs? will robots do|predict the jobs)\b/i,
   /\b(diversity report|sustainability report|carbon footprint|our pledge|our commitment)\b/i,
   /\b(quarterly results|investor relations|shareholder letter|earnings conference call)\b/i,
-  /\b(we are hiring|apply now for|join our team as a|explore open roles|open positions at)\b/i,
+  /\b(we are hiring|apply now for|join our team as a|explore open roles|open positions at|marketing team built)\b/i,
+  /\b(reshape society)\b/i,
 ];
 
 // Core architectural, systems, security & cloud engineering markers
@@ -97,9 +221,9 @@ const CORE_TECHNICAL_MARKERS = [
   "kv cache",
   "pipeline",
   "memory allocator",
+  "memory allocation",
   "gpu cluster",
   "zero-copy",
-  "profiling",
   "internals",
   "postmortem",
   "packet",
@@ -117,11 +241,22 @@ const CORE_TECHNICAL_MARKERS = [
   "chaos engineering",
   "rate limit",
   "rate limiting",
+  "rate limiter",
   "backpressure",
   "event loop",
+  "cold start",
+  "cold starts",
+  "durable execution",
+  "queries per second",
+  "qps",
+  "p99",
+  "tail latency",
+  "in-memory",
+  "time-series",
+  "failure diagnosis",
+  "api compatibility",
 
   // Security, Vulnerabilities & Cryptography
-  "security",
   "vulnerability",
   "vulnerabilities",
   "cve",
@@ -138,14 +273,15 @@ const CORE_TECHNICAL_MARKERS = [
   "sandbox",
   "sandboxing",
   "memory safety",
+  "penetration testing",
+  "security audit",
 
   // Reliability, Availability & Failure Analysis
   "outage",
+  "outages",
   "incident",
-  "postmortem",
   "root cause",
   "failover",
-  "availability",
   "high availability",
   "slo",
   "sli",
@@ -160,13 +296,12 @@ const CORE_TECHNICAL_MARKERS = [
   "postgresql",
   "mysql",
   "sqlite",
-  "clickhouse",
-  "scylladb",
   "cassandra",
-  "cockroachdb",
-  "duckdb",
   "redis",
   "rocksdb",
+  "pebble",
+  "vitess",
+  "flink",
   "btree",
   "b-tree",
   "lsm",
@@ -174,6 +309,8 @@ const CORE_TECHNICAL_MARKERS = [
   "nvme",
   "mvcc",
   "columnar",
+  "parquet",
+  "iceberg",
   "query planner",
   "database index",
   "database indexing",
@@ -181,9 +318,15 @@ const CORE_TECHNICAL_MARKERS = [
   "wal",
   "write-ahead log",
   "read replica",
+  "shard",
+  "shards",
+  "vfs",
+  "connection pool",
+  "connection pooling",
+  "on delete cascade",
+  "foreign key",
 
   // Cloud, Infra & Networking
-  "infrastructure",
   "kubernetes",
   "k8s",
   "docker",
@@ -192,7 +335,6 @@ const CORE_TECHNICAL_MARKERS = [
   "anycast",
   "cdn",
   "networking",
-  "network",
   "routing",
   "dns",
   "bgp",
@@ -208,6 +350,9 @@ const CORE_TECHNICAL_MARKERS = [
   "envoy",
   "istio",
   "terraform",
+  "service discovery",
+  "cluster",
+  "clusters",
 
   // Low-Level, Compilers & Languages
   "rust",
@@ -216,28 +361,29 @@ const CORE_TECHNICAL_MARKERS = [
   "golang",
   "compiler",
   "compilers",
+  "type checker",
+  "cpu profiler",
   "ast",
   "llvm",
   "webassembly",
   "wasm",
   "ebpf",
   "xdp",
+  "io_uring",
+  "seastar",
   "linux kernel",
   "memory management",
   "allocator",
   "assembly",
-  "v8",
   "simd",
   "garbage collection",
 
   // Web & UI Systems
   "crdt",
   "crdts",
-  "turbopack",
   "bundler",
   "local-first",
   "sync engine",
-  "canvas",
   "webgl",
   "webgpu",
   "virtual dom",
@@ -245,6 +391,9 @@ const CORE_TECHNICAL_MARKERS = [
 
   // AI & ML Systems
   "llm",
+  "llms",
+  "multimodal",
+  "neural network",
   "transformer",
   "transformers",
   "triton",
@@ -263,11 +412,24 @@ const CORE_TECHNICAL_MARKERS = [
   "reinforcement learning",
 ];
 
+// Polysemous terms that often appear in PR, policy, HR, or non-SE articles.
+// Worth +1 in title and +0 in body so they must be paired with another technical signal.
+const AMBIGUOUS_TECHNICAL_MARKERS = [
+  "security",
+  "network",
+  "infrastructure",
+  "canvas",
+  "availability",
+  "profiling",
+  "v8",
+];
+
 // Engineering Action Verbs
 const ENGINEERING_ACTION_VERBS = [
   "migrated",
   "migrating",
   "migration",
+  "migrations",
   "optimized",
   "optimizing",
   "optimization",
@@ -283,7 +445,6 @@ const ENGINEERING_ACTION_VERBS = [
   "refactored",
   "refactoring",
   "profiled",
-  "profiling",
   "scaled",
   "scaling",
   "how we built",
@@ -294,9 +455,18 @@ const ENGINEERING_ACTION_VERBS = [
 ];
 
 export function isDisqualifiedByVeto(title: string, content: string = ""): boolean {
-  const lowerTitle = title.toLowerCase();
+  const normalizedTitle = normalizeTypography(title);
+  const normalizedContent = normalizeTypography(content);
+  const lowerTitle = normalizedTitle.toLowerCase();
 
-  // If title explicitly signals engineering action or incident analysis, exempt from loose patterns
+  // Gate 0: Hard vetoes (policy/forms/HR/certs/awards/case-studies) are NEVER exempted
+  for (const pattern of HARD_TITLE_VETO_PATTERNS) {
+    if (pattern.test(normalizedTitle)) {
+      return true;
+    }
+  }
+
+  // If title explicitly signals systems engineering or incident analysis, exempt from looser promo patterns
   const isExplicitEngineeringTitle =
     lowerTitle.includes("how we built") ||
     lowerTitle.includes("how we scaled") ||
@@ -311,21 +481,19 @@ export function isDisqualifiedByVeto(title: string, content: string = ""): boole
     lowerTitle.includes("root cause analysis") ||
     lowerTitle.includes("incident review");
 
-  if (isExplicitEngineeringTitle) {
-    return false;
-  }
-
-  // Gate 1: Check Strict Title Vetoes
-  for (const pattern of TITLE_VETO_PATTERNS) {
-    if (pattern.test(title)) {
-      return true;
+  if (!isExplicitEngineeringTitle) {
+    // Gate 1: Check Looser Launch/Event/Tutorial Title Vetoes
+    for (const pattern of TITLE_VETO_PATTERNS) {
+      if (pattern.test(normalizedTitle)) {
+        return true;
+      }
     }
   }
 
   // Gate 2: Check Content-Only Vetoes (only for high-confidence non-technical categories like surveys/CSR)
-  if (content) {
+  if (normalizedContent) {
     for (const pattern of CONTENT_VETO_PATTERNS) {
-      if (pattern.test(content)) {
+      if (pattern.test(normalizedContent)) {
         return true;
       }
     }
@@ -335,34 +503,43 @@ export function isDisqualifiedByVeto(title: string, content: string = ""): boole
 }
 
 export function calculateTechnicalScore(title: string, content: string = ""): number {
+  const normalizedTitle = normalizeTypography(title);
+  const normalizedContent = normalizeTypography(content);
   let score = 0;
 
-  // Explicit postmortem and failure analysis terms get instant pass boost (+3 points)
+  // Explicit postmortem and software failure analysis terms get instant pass boost (+3 points)
   if (
-    /\b(postmortem|post-mortem|outage|rca|incident|root\s+cause|disruption|crash|memory\s+leak|deadlock|data\s+loss)\b/i.test(
-      title
+    /\b(postmortem|post-mortem|outage|rca|incident|root\s+cause|disruption|memory\s+leak|deadlock|data\s+loss|(?:server|kernel|app|system|service|process|browser|driver)\s+crash|crash(?:es|ing|ed)?\s+(?:in|on|during|containment|recovery|dump|report|loop|bug))\b/i.test(
+      normalizedTitle
     )
   ) {
     score += 3;
   }
 
-  // Title matches are weighted heavily (2 points each)
+  // Title matches on unambiguous technical markers (2 points each)
   for (const marker of CORE_TECHNICAL_MARKERS) {
-    if (matchesKeyword(title, marker)) {
+    if (matchesKeyword(normalizedTitle, marker)) {
       score += 2;
+    }
+  }
+
+  // Ambiguous single-word markers only contribute +1 in the title
+  for (const marker of AMBIGUOUS_TECHNICAL_MARKERS) {
+    if (matchesKeyword(normalizedTitle, marker)) {
+      score += 1;
     }
   }
 
   for (const verb of ENGINEERING_ACTION_VERBS) {
-    if (matchesKeyword(title, verb)) {
+    if (matchesKeyword(normalizedTitle, verb)) {
       score += 2;
     }
   }
 
-  // Content matches add 1 point each
-  if (content) {
+  // Content matches on unambiguous markers add 1 point each
+  if (normalizedContent) {
     for (const marker of CORE_TECHNICAL_MARKERS) {
-      if (matchesKeyword(content, marker)) {
+      if (matchesKeyword(normalizedContent, marker)) {
         score += 1;
       }
     }
@@ -372,16 +549,23 @@ export function calculateTechnicalScore(title: string, content: string = ""): nu
 }
 
 export function isTechnicalEngineeringArticle(title: string, content: string = ""): boolean {
+  const normalizedTitle = normalizeTypography(title);
+  const normalizedContent = normalizeTypography(content);
+
   // Gate 1: Check Universal Veto
-  if (isDisqualifiedByVeto(title, content)) {
+  if (isDisqualifiedByVeto(normalizedTitle, normalizedContent)) {
     return false;
   }
 
-  // Reject empty, broken, or ultra-short summaries (unless title explicitly has positive technical signals)
-  const cleanContent = (content || "").trim();
+  // Reject empty, broken, or ultra-short/category-only summaries (e.g. Google Research topic labels)
+  const cleanContent = normalizedContent.trim();
   const strippedContent = cleanContent.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
-  const titleScore = calculateTechnicalScore(title, "");
-  if (!strippedContent || strippedContent === "No content." || (strippedContent.length < 20 && titleScore < 2)) {
+  if (
+    !strippedContent ||
+    strippedContent === "No content." ||
+    strippedContent.length < 25 ||
+    (strippedContent.length < 45 && !/[.!?]/.test(strippedContent))
+  ) {
     return false;
   }
 
@@ -397,10 +581,10 @@ export function isTechnicalEngineeringArticle(title: string, content: string = "
 
   // Reject version tags, release numbers, and merge pull requests
   if (
-    /^v?[0-9]+\.[0-9]+/i.test(title) ||
-    /^release\s+v/i.test(title) ||
-    /merge\s+pull\s+request/i.test(title) ||
-    /release\s+changelog/i.test(title)
+    /^v?[0-9]+\.[0-9]+/i.test(normalizedTitle) ||
+    /^release\s+v/i.test(normalizedTitle) ||
+    /merge\s+pull\s+request/i.test(normalizedTitle) ||
+    /release\s+changelog/i.test(normalizedTitle)
   ) {
     return false;
   }
@@ -416,7 +600,7 @@ export function isTechnicalEngineeringArticle(title: string, content: string = "
   }
 
   // Gate 2: Positive Technical Score (must have >= 2 points)
-  const score = calculateTechnicalScore(title, cleanContent);
+  const score = calculateTechnicalScore(normalizedTitle, cleanContent);
   return score >= 2;
 }
 
@@ -1017,22 +1201,14 @@ export async function fetchAndParseFeed(
           link = link.replace("http://localhost:3000", "https://www.cockroachlabs.com");
         }
 
-        // Quality filter 0: Fast URL veto - reject changelog, release notes, press, announcements
-        const lowerLink = link.toLowerCase();
-        if (
-          lowerLink.includes("/changelog/") ||
-          lowerLink.includes("/changelog") ||
-          lowerLink.includes("/releases/") ||
-          lowerLink.includes("/release-notes/") ||
-          lowerLink.includes("/press/") ||
-          lowerLink.includes("/announcements/") ||
-          lowerLink.includes("disrupting-malicious-uses-of-ai")
-        ) {
+        // Quality filter 0: Fast URL veto - reject non-engineering paths and homepage-only URLs
+        if (isDisqualifiedByUrl(link)) {
           continue;
         }
 
-        // Fast 0ms skip: if already saved in database, don't do any processing
-        if (existingUrls && existingUrls.has(link)) {
+        // Fast 0ms skip: if already saved in database (normalized), don't do any processing
+        const normalizedLink = normalizeSourceUrl(link);
+        if (existingUrls && (existingUrls.has(normalizedLink) || existingUrls.has(link))) {
           continue;
         }
 
@@ -1044,14 +1220,15 @@ export async function fetchAndParseFeed(
           (item as Record<string, unknown>)["content:encoded"]?.toString() ||
           "";
 
-        // Quality filter: discard PR, broken summaries, or non-technical content
-        if (isMarketingFluff(title, rawContent)) {
+        // Check full-body content vetoes (surveys, hiring disclaimers, quarterly results) before summarizing
+        if (isDisqualifiedByVeto(title, rawContent)) {
           continue;
         }
 
-        let summary = cleanHtmlSummary(rawContent);
-        if (!summary || summary.length < 25 || summary === "No content.") {
-          summary = `${title} — Architectural analysis and technical engineering implementation details.`;
+        // Score against the exact stored summary so sync and `?clean=true` stay consistent
+        const summary = cleanHtmlSummary(rawContent);
+        if (isMarketingFluff(title, summary)) {
+          continue;
         }
 
         const tags = detectCategories(title, summary, item.categories || []);
@@ -1080,7 +1257,7 @@ export async function fetchAndParseFeed(
 
         parsedItems.push({
           title,
-          source_url: link,
+          source_url: normalizedLink,
           summary,
           tags,
           read_time,
@@ -1183,9 +1360,11 @@ async function fetchCustomFeed(
     }
 
     const items: ParsedFeedItem[] = [];
-    const linksToFetch = Array.from(matchedLinks).filter(
-      (url) => !existingUrls || !existingUrls.has(url)
-    );
+    const linksToFetch = Array.from(matchedLinks).filter((url) => {
+      if (isDisqualifiedByUrl(url)) return false;
+      const norm = normalizeSourceUrl(url);
+      return !existingUrls || (!existingUrls.has(norm) && !existingUrls.has(url));
+    });
 
     // Fetch Open Graph preview metadata for the un-synced matched articles concurrently
     await Promise.all(
@@ -1215,10 +1394,7 @@ async function fetchCustomFeed(
           const title = ogTitleMatch ? cleanTitle(ogTitleMatch[1]) : "";
           if (!title) return;
 
-          const summary = ogDescMatch
-            ? cleanHtmlSummary(ogDescMatch[1])
-            : `${title} — research and engineering overview.`;
-
+          const summary = ogDescMatch ? cleanHtmlSummary(ogDescMatch[1]) : "";
           if (isMarketingFluff(title, summary)) return;
 
           const tags = detectCategories(title, summary, [config.categoryHint]);
@@ -1226,7 +1402,7 @@ async function fetchCustomFeed(
 
           items.push({
             title,
-            source_url: url,
+            source_url: normalizeSourceUrl(url),
             summary,
             tags,
             // Only OG metadata is available here, so the length is unknown

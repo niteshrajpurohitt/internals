@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getCompanies } from "@/lib/supabase";
+import { getCompanies, getPosts } from "@/lib/supabase";
 import { TOPIC_CATEGORIES, categoryToSlug } from "@/lib/feed-filters";
 
 // Regenerated at most once a day; new companies appear without a redeploy.
@@ -17,16 +17,30 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   // If the database is unreachable, still serve the static part of the sitemap.
-  const companies = await getCompanies({ minPosts: 2 }).catch((err) => {
-    console.warn("[sitemap] getCompanies failed:", err);
-    return [];
-  });
+  const [companies, recentPosts] = await Promise.all([
+    getCompanies({ minPosts: 2 }).catch((err) => {
+      console.warn("[sitemap] getCompanies failed:", err);
+      return [];
+    }),
+    getPosts({ offset: 0, limit: 200 }).catch((err) => {
+      console.warn("[sitemap] getPosts failed:", err);
+      return [];
+    }),
+  ]);
   const companyPages: MetadataRoute.Sitemap = companies.map((company) => ({
     url: `${baseUrl}/company/${company.slug}`,
     lastModified: now,
     changeFrequency: "daily",
     priority: 0.7,
   }));
+  const postPages: MetadataRoute.Sitemap = recentPosts
+    .filter((post) => Boolean(post.slug))
+    .map((post) => ({
+      url: `${baseUrl}/post/${encodeURIComponent(post.slug)}`,
+      lastModified: post.published_at ? new Date(post.published_at) : now,
+      changeFrequency: "weekly",
+      priority: 0.6,
+    }));
 
   return [
     {
@@ -37,6 +51,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     ...categoryPages,
     ...companyPages,
+    ...postPages,
     {
       url: `${baseUrl}/privacy`,
       lastModified: now,

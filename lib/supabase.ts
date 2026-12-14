@@ -681,3 +681,86 @@ export async function getPosts(options?: PostQueryOptions): Promise<PostWithComp
     throw err;
   }
 }
+
+const POST_WITH_COMPANY_SELECT = `
+  *,
+  companies (
+    id,
+    name,
+    slug,
+    website_url,
+    feed_url,
+    created_at
+  )
+`;
+
+export async function getPostBySlug(slug: string): Promise<PostWithCompany | null> {
+  if (!supabase) return null;
+  const trimmed = slug.trim();
+  if (!trimmed) return null;
+
+  const { data, error } = await supabase
+    .from("posts")
+    .select(POST_WITH_COMPANY_SELECT)
+    .eq("slug", trimmed)
+    .order("published_at", { ascending: false })
+    .order("id", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error) {
+    console.warn("Supabase getPostBySlug failed:", error.message);
+    throw new Error(`Post query failed: ${error.message}`);
+  }
+
+  if (!data) return null;
+  return normalizePosts([data as PostRowWithCompany])[0];
+}
+
+export async function getRelatedPosts(
+  post: PostWithCompany,
+  limit: number = 4
+): Promise<PostWithCompany[]> {
+  if (!supabase || limit <= 0) return [];
+
+  const { data: sameCompany, error } = await supabase
+    .from("posts")
+    .select(POST_WITH_COMPANY_SELECT)
+    .eq("company_id", post.company_id)
+    .neq("id", post.id)
+    .order("published_at", { ascending: false })
+    .order("id", { ascending: false })
+    .limit(limit);
+
+  if (error) {
+    console.warn("Supabase getRelatedPosts failed:", error.message);
+    return [];
+  }
+
+  const results = normalizePosts((sameCompany || []) as PostRowWithCompany[]);
+  if (results.length >= limit) {
+    return results.slice(0, limit);
+  }
+
+  // Backfill from the primary topic tag if the company only has a few indexed posts
+  const primaryCategory = (post.tags || []).find((t) => isTopicCategory(t));
+  if (!primaryCategory) return results;
+
+  const excludeIds = new Set([post.id, ...results.map((r) => r.id)]);
+  const { data: byTopic } = await supabase
+    .from("posts")
+    .select(POST_WITH_COMPANY_SELECT)
+    .overlaps("tags", getCategoryTagVariations(primaryCategory))
+    .order("published_at", { ascending: false })
+    .order("id", { ascending: false })
+    .limit(limit + excludeIds.size);
+
+  for (const candidate of normalizePosts((byTopic || []) as PostRowWithCompany[])) {
+    if (excludeIds.has(candidate.id)) continue;
+    excludeIds.add(candidate.id);
+    results.push(candidate);
+    if (results.length >= limit) break;
+  }
+
+  return results;
+}

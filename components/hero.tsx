@@ -1,29 +1,22 @@
 "use client";
 
-import DecryptedText from "@/components/decrypted-text";
+import { DitherFlower } from "@/components/dither-flower";
 
 export function Hero() {
   return (
-    <header className="flex flex-col justify-center pb-8 pt-4 sm:pb-11 sm:pt-6">
+    <header className="relative flex flex-col justify-center pb-8 pt-4 sm:pb-11 sm:pt-6">
       <h1 className="max-w-4xl text-4xl font-bold tracking-tight text-neutral-950 sm:text-6xl lg:text-7xl dark:text-white leading-[1.04]">
-        Engineering Blogs,{" "}
-        <DecryptedText
-          text="Without the Noise"
-          animateOn="hover"
-          animateOnLoad={true}
-          sequential={true}
-          revealDirection="start"
-          speed={45}
-          useOriginalCharsOnly={false}
-          characters="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$%^&*()_+"
-          className="text-neutral-950 dark:text-white"
-          encryptedClassName="text-neutral-950/40 dark:text-white/40"
-          parentClassName="cursor-pointer"
-        />
+        Engineering Blogs, Without the Noise
       </h1>
-      <p className="mt-5 max-w-2xl font-mono text-xs leading-relaxed text-neutral-950/70 sm:text-sm sm:leading-relaxed dark:text-white/70">
+      <p className="mt-5 max-w-2xl pr-24 font-mono text-xs leading-relaxed text-neutral-950/70 sm:pr-32 sm:text-sm sm:leading-relaxed md:max-w-[calc(100%-188px)] md:pr-0 lg:max-w-2xl dark:text-white/70">
         Stop checking dozens of company sites individually. Find technical blogs from top engineering teams, all in one place. Links straight to the source.
       </p>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-0 right-0 w-[100px] select-none sm:w-[132px] md:right-1 md:w-[200px] lg:right-2"
+      >
+        <DitherFlower className="block aspect-[200/285] h-auto w-full" />
+      </div>
     </header>
   );
 }

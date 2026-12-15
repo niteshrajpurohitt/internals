@@ -4,11 +4,18 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import { TOPIC_CATEGORIES, categoryToSlug } from "@/lib/feed-filters";
+import { getRandomCompanyAccentRgb } from "@/lib/company-color";
 import { Container } from "@/components/container";
 import TechText from "@/components/tech-text";
 
 export function Footer({ className = "mt-16" }: { className?: string }) {
   const [activeModal, setActiveModal] = useState<"privacy" | "delist" | null>(null);
+  const [modalAccentRgb, setModalAccentRgb] = useState(() => getRandomCompanyAccentRgb());
+
+  const openModal = (modal: "privacy" | "delist") => {
+    setModalAccentRgb(getRandomCompanyAccentRgb());
+    setActiveModal(modal);
+  };
 
   // Close modals on Escape key
   useEffect(() => {
@@ -63,7 +70,7 @@ export function Footer({ className = "mt-16" }: { className?: string }) {
               <span className="text-neutral-950/20 dark:text-white/20">·</span>
               <button
                 type="button"
-                onClick={() => setActiveModal("privacy")}
+                onClick={() => openModal("privacy")}
                 className="cursor-pointer transition-colors hover:text-neutral-950 dark:hover:text-white"
               >
                 Privacy
@@ -71,7 +78,7 @@ export function Footer({ className = "mt-16" }: { className?: string }) {
               <span className="text-neutral-950/20 dark:text-white/20">·</span>
               <button
                 type="button"
-                onClick={() => setActiveModal("delist")}
+                onClick={() => openModal("delist")}
                 className="cursor-pointer transition-colors hover:text-neutral-950 dark:hover:text-white"
               >
                 Delist
@@ -153,8 +160,15 @@ export function Footer({ className = "mt-16" }: { className?: string }) {
             </div>
 
             {/* Framed Content Box */}
-            <div className="flex w-full flex-col rounded-xs border border-dashed border-neutral-950/20 bg-[#f4f3ef]/60 p-4 sm:p-5 dark:border-white/20 dark:bg-[#080808]/70">
-              <div className="space-y-3 font-sans text-xs leading-relaxed text-neutral-950/80 dark:text-white/80">
+            <div className="relative flex w-full flex-col overflow-hidden rounded-xs border border-dashed border-neutral-950/20 bg-[#f4f3ef]/60 p-4 sm:p-5 dark:border-white/20 dark:bg-[#080808]/70">
+              <div
+                className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-12 opacity-75 dark:opacity-50"
+                style={{
+                  background: `linear-gradient(to top, rgba(${modalAccentRgb}, 0.24) 0%, rgba(${modalAccentRgb}, 0.08) 55%, transparent 100%)`,
+                }}
+                aria-hidden="true"
+              />
+              <div className="relative z-10 space-y-3 font-sans text-xs leading-relaxed text-neutral-950/80 dark:text-white/80">
                 <p>
                   <strong className="text-neutral-950 dark:text-white">Zero Tracking:</strong> We do not use third-party analytics trackers, advertising pixels, or selling of personal data. Browsing the feed is completely anonymous.
                 </p>
@@ -207,8 +221,15 @@ export function Footer({ className = "mt-16" }: { className?: string }) {
             </div>
 
             {/* Framed Content Box */}
-            <div className="flex w-full flex-col rounded-xs border border-dashed border-neutral-950/20 bg-[#f4f3ef]/60 p-4 sm:p-5 dark:border-white/20 dark:bg-[#080808]/70">
-              <div className="space-y-3 font-sans text-xs leading-relaxed text-neutral-950/80 dark:text-white/80">
+            <div className="relative flex w-full flex-col overflow-hidden rounded-xs border border-dashed border-neutral-950/20 bg-[#f4f3ef]/60 p-4 sm:p-5 dark:border-white/20 dark:bg-[#080808]/70">
+              <div
+                className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-12 opacity-75 dark:opacity-50"
+                style={{
+                  background: `linear-gradient(to top, rgba(${modalAccentRgb}, 0.24) 0%, rgba(${modalAccentRgb}, 0.08) 55%, transparent 100%)`,
+                }}
+                aria-hidden="true"
+              />
+              <div className="relative z-10 space-y-3 font-sans text-xs leading-relaxed text-neutral-950/80 dark:text-white/80">
                 <p>
                   <strong className="text-neutral-950 dark:text-white">Discovery Index:</strong> Internals functions strictly as a discovery directory. We index public RSS feeds and route all discovery traffic directly to the original author’s publication site.
                 </p>

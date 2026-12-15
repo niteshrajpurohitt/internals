@@ -10,20 +10,20 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <main className="flex min-h-screen flex-col justify-between">
-      <Container size="default" className="pt-4 pb-16 sm:pt-6 sm:pb-20">
+    <main className="flex flex-1 flex-col justify-between">
+      <Container size="default" className="flex flex-1 flex-col pt-7 pb-0 sm:pt-9">
         {/* Navigation link */}
-        <div className="mb-8">
+        <div className="mb-5 flex items-center font-mono text-[11px] uppercase tracking-wider">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 font-mono text-xs text-neutral-950/60 transition-colors hover:text-neutral-950 dark:text-white/60 dark:hover:text-white"
+            className="inline-flex items-center text-neutral-950/60 transition-colors hover:text-neutral-950 dark:text-white/60 dark:hover:text-white"
           >
-            <span>Back to home</span>
+            Back to home
           </Link>
         </div>
 
         {/* Title */}
-        <header className="mb-8">
+        <header className="pb-7 sm:pb-8">
           <h1 className="text-3xl font-bold tracking-tight text-neutral-950 sm:text-4xl dark:text-white">
             Terms of Service
           </h1>
@@ -32,8 +32,8 @@ export default function TermsPage() {
           </p>
         </header>
 
-        {/* Content Box */}
-        <div className="relative max-w-3xl rounded-sm border border-neutral-950/25 bg-white p-6 sm:p-8 dark:border-white/25 dark:bg-[#111111]">
+        {/* Framed Legal Content */}
+        <article className="-mx-4 flex-1 border-t border-neutral-950/15 bg-white/45 px-4 pt-6 pb-14 sm:-mx-6 sm:px-6 sm:pt-8 sm:pb-16 min-[928px]:rounded-t-sm min-[928px]:border-x dark:border-white/15 dark:bg-[#0c0c0c]/75 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
           <div className="space-y-6 font-sans text-sm leading-relaxed text-neutral-950/80 dark:text-white/80">
             <section className="space-y-2">
               <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-neutral-950 dark:text-white">
@@ -92,9 +92,9 @@ export default function TermsPage() {
               </p>
             </section>
           </div>
-        </div>
+        </article>
       </Container>
-      <Footer />
+      <Footer className="mt-0" />
     </main>
   );
 }

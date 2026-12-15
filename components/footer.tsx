@@ -23,7 +23,21 @@ export function Footer() {
 
   return (
     <footer className="relative mt-16 w-full overflow-hidden border-t border-neutral-950/15 bg-[#f4f3ef] font-mono text-xs text-neutral-950/70 dark:border-white/15 dark:bg-[#080808] dark:text-white/70">
-      <Container size="default" className="pt-8 pb-5">
+      {/* Subtle bottom horizon wash blending signature company accent colors */}
+      <div
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-16 opacity-70 sm:h-20 dark:opacity-55"
+        style={{
+          background:
+            "linear-gradient(to right, rgba(94, 106, 210, 0.24) 0%, rgba(16, 163, 127, 0.22) 26%, rgba(243, 128, 32, 0.22) 52%, rgba(229, 9, 20, 0.22) 76%, rgba(0, 196, 204, 0.24) 100%)",
+          maskImage:
+            "linear-gradient(to top, black 0%, rgba(0, 0, 0, 0.35) 50%, transparent 100%)",
+          WebkitMaskImage:
+            "linear-gradient(to top, black 0%, rgba(0, 0, 0, 0.35) 50%, transparent 100%)",
+        }}
+        aria-hidden="true"
+      />
+
+      <Container size="default" className="relative z-[1] pt-8 pb-5">
         {/* Single row: tagline left, links+copyright right */}
         <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
           {/* Left: tagline only */}
@@ -91,7 +105,7 @@ export function Footer() {
       </Container>
 
       {/* Full-bleed interactive wordmark */}
-      <div className="opacity-[0.15]" style={{ height: "clamp(4.5rem, 20vw, 24rem)" }}>
+      <div className="relative z-[1] opacity-[0.15]" style={{ height: "clamp(4.5rem, 20vw, 24rem)" }}>
         <TechText
           text="Internals"
           fontWeight={700}

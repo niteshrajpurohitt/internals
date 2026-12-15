@@ -2,11 +2,92 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
-import { ArrowUpRight, Bookmark, Check, Share2 } from "lucide-react";
+import { Bookmark, Check, Share2 } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { useBookmarks } from "@/lib/bookmark-context";
 import { useToast } from "@/lib/toast-context";
 import { sharePostLink } from "@/lib/share";
+
+const LEFT_PAGE_OPEN =
+  "M12 5 C10.8 3.6 9.5 3 8 3 C6.5 3 5 3 4 3 C2.9 3 2 3.9 2 5 C2 8 2 14 2 17 C2 18.1 2.9 19 4 19 C5 19 6.5 19 8 19 C9.5 19 10.8 19.6 12 21";
+const LEFT_PAGE_CLOSED =
+  "M12 5 C12 5 12 5 12 5 C12 5 12 5 12 5 C12 5 12 5 12 5 C12 8 12 14 12 17 C12 18.5 12 19.5 12 20 C12 20.5 12 21 12 21 C12 21 12 21 12 21";
+const RIGHT_PAGE_OPEN =
+  "M12 5 C13.2 3.6 14.5 3 16 3 C17.5 3 19 3 20 3 C21.1 3 22 3.9 22 5 C22 8 22 14 22 17 C22 18.1 21.1 19 20 19 C19 19 17.5 19 16 19 C14.5 19 13.2 19.6 12 21";
+const RIGHT_PAGE_CLOSED = LEFT_PAGE_CLOSED;
+
+const BOOK_PAGES = [
+  { key: "left", open: LEFT_PAGE_OPEN, closed: LEFT_PAGE_CLOSED },
+  { key: "right", open: RIGHT_PAGE_OPEN, closed: RIGHT_PAGE_CLOSED },
+] as const;
+
+const ARROW_ARMS = ["M17 7 L7 7", "M17 7 L17 17"] as const;
+
+function ReadMorphIcon({ active, className }: { active: boolean; className: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      {/* Left & Right Book Pages folding into the center spine */}
+      {BOOK_PAGES.map(({ key, open, closed }) => (
+        <motion.path
+          key={key}
+          initial={false}
+          animate={{
+            d: active ? closed : open,
+            opacity: active ? 0 : 1,
+          }}
+          transition={{
+            d: { duration: 0.14, delay: active ? 0 : 0.1, ease: "easeInOut" },
+            opacity: { duration: 0.08, delay: 0.08 },
+          }}
+        />
+      ))}
+
+      {/* Center Spine rotating 45deg into the ArrowUpRight shaft */}
+      <motion.line
+        x1={12}
+        x2={12}
+        initial={false}
+        animate={{
+          y1: active ? 4.93 : 5,
+          y2: active ? 19.07 : 21,
+          rotate: active ? 45 : 0,
+        }}
+        style={{ transformOrigin: "12px 12px", transformBox: "view-box" }}
+        transition={{
+          duration: 0.16,
+          delay: active ? 0.08 : 0.04,
+          ease: [0.22, 1, 0.36, 1],
+        }}
+      />
+
+      {/* Arrowhead arms drawing out from the top-right tip (17, 7) */}
+      {ARROW_ARMS.map((d) => (
+        <motion.path
+          key={d}
+          d={d}
+          initial={false}
+          animate={{
+            pathLength: active ? 1 : 0,
+            opacity: active ? 1 : 0,
+          }}
+          transition={{
+            pathLength: { duration: 0.12, delay: active ? 0.18 : 0, ease: "easeOut" },
+            opacity: { duration: 0.04, delay: active ? 0.18 : 0.08 },
+          }}
+        />
+      ))}
+    </svg>
+  );
+}
 
 interface PostActionBarProps {
   postId: string;
@@ -27,6 +108,7 @@ export function PostActionBar({
 }: PostActionBarProps) {
   const [burstKey, setBurstKey] = useState(0);
   const [copiedRecently, setCopiedRecently] = useState(false);
+  const [isReadHovered, setIsReadHovered] = useState(false);
   const justClickedBookmarkRef = useRef(false);
   const { user } = useAuth();
   const { isBookmarked, toggleBookmark } = useBookmarks();
@@ -69,15 +151,21 @@ export function PostActionBar({
     <div
       className={`relative z-10 flex flex-wrap items-center justify-between rounded-t-sm border-t border-neutral-950/15 dark:border-white/15 ${wrapperSpacing}`}
     >
-      <a
+      <motion.a
         href={safeSourceUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className={`inline-flex ${btnHeight} ${btnPad} ${btnText} items-center justify-center rounded-xs border border-neutral-950 bg-neutral-950 font-mono font-bold uppercase tracking-wider text-white shadow-[0_1px_2px_rgba(0,0,0,0.16)] transition-colors hover:bg-neutral-800 dark:border-white dark:bg-white dark:text-black dark:shadow-[0_0_12px_rgba(255,255,255,0.14)] dark:hover:bg-white/90`}
+        whileTap={{ scale: 0.94 }}
+        transition={{ type: "spring", stiffness: 500, damping: 25 }}
+        onMouseEnter={() => setIsReadHovered(true)}
+        onMouseLeave={() => setIsReadHovered(false)}
+        onFocus={() => setIsReadHovered(true)}
+        onBlur={() => setIsReadHovered(false)}
+        className={`inline-flex ${btnHeight} ${btnPad} ${btnText} items-center justify-center rounded-xs bg-neutral-950 bg-gradient-to-b from-neutral-800 to-neutral-950 font-mono font-bold uppercase tracking-wider text-white shadow-[0_1px_2px_rgba(0,0,0,0.16)] transition-colors dark:bg-white dark:from-white dark:to-neutral-200 dark:text-black dark:shadow-[0_0_12px_rgba(255,255,255,0.14)]`}
       >
+        <ReadMorphIcon active={isReadHovered} className={`shrink-0 ${iconSize}`} />
         <span>Read</span>
-        <ArrowUpRight className={`${iconSize} transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5`} />
-      </a>
+      </motion.a>
 
       <div className={`flex items-center ${isCompact ? "gap-2" : "gap-2.5"}`}>
         <motion.button

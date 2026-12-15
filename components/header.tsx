@@ -160,7 +160,7 @@ export function Header() {
               onClick={openLoginModal}
               title="Sign in"
               aria-label="Sign in"
-              className="relative flex h-7 cursor-pointer items-center justify-center gap-1.5 rounded-xs border border-neutral-950 bg-neutral-950 px-2 sm:px-2.5 font-mono text-[11px] font-semibold whitespace-nowrap text-white shadow-[0_1px_2px_rgba(0,0,0,0.16)] transition-colors dark:border-white dark:bg-white dark:text-neutral-950 dark:shadow-[0_0_12px_rgba(255,255,255,0.14)]"
+              className="relative flex h-7 cursor-pointer items-center justify-center gap-1.5 rounded-xs bg-neutral-950 bg-gradient-to-b from-neutral-800 to-neutral-950 px-2 sm:px-2.5 font-mono text-[11px] font-semibold whitespace-nowrap text-white shadow-[0_1px_2px_rgba(0,0,0,0.16)] transition-colors dark:bg-white dark:from-white dark:to-neutral-200 dark:text-neutral-950 dark:shadow-[0_0_12px_rgba(255,255,255,0.14)]"
             >
               {/* Concentric Double-Border Clearance Ring (Animated with Motion) */}
               <motion.span

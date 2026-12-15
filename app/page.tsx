@@ -106,7 +106,7 @@ export default function HomePage({ searchParams }: { searchParams: HomeSearchPar
         {/* Interactive Client Feed (Search, Filter, Cards) — streamed in */}
         <section
           aria-label="Engineering Posts Feed"
-          className="-mx-4 flex-1 border-t border-neutral-950/15 bg-white/45 px-4 pt-4 pb-14 sm:-mx-6 sm:px-6 sm:pt-5 sm:pb-16 min-[928px]:rounded-t-sm min-[928px]:border-x dark:border-white/15 dark:bg-[#0c0c0c]/75 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
+          className="-mx-4 flex-1 border-t border-neutral-950/15 bg-white/45 px-4 pt-4 pb-14 shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_-2px_10px_rgba(10,10,10,0.025)] sm:-mx-6 sm:px-6 sm:pt-5 sm:pb-16 min-[928px]:rounded-t-sm min-[928px]:border-x dark:border-white/15 dark:bg-[#0c0c0c]/75 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.10)]"
         >
           <Suspense fallback={<FeedSkeleton />}>
             <FeedSection searchParams={searchParams} />

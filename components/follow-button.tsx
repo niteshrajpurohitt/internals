@@ -14,9 +14,9 @@ interface FollowButtonProps {
 const BASE =
   "inline-flex h-7 shrink-0 cursor-pointer items-center justify-center rounded-xs border font-mono text-xs font-bold uppercase tracking-wider transition-colors duration-100";
 const ON =
-  "border-neutral-950 bg-neutral-950 text-white dark:border-white dark:bg-white dark:text-black";
+  "border-neutral-950 bg-neutral-950 text-white shadow-[0_1px_2px_rgba(0,0,0,0.16)] dark:border-white dark:bg-white dark:text-black dark:shadow-[0_0_12px_rgba(255,255,255,0.14)]";
 const OFF =
-  "border-neutral-950/20 bg-white text-neutral-950/70 hover:border-neutral-950/50 hover:text-neutral-950 dark:border-white/20 dark:bg-[#111111] dark:text-white/70 dark:hover:border-white/50 dark:hover:text-white";
+  "border-neutral-950/20 bg-white text-neutral-950/70 shadow-[0_1px_1px_rgba(10,10,10,0.04)] hover:border-neutral-950/50 hover:text-neutral-950 dark:border-white/20 dark:bg-[#111111] dark:text-white/70 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.10),0_1px_2px_rgba(0,0,0,0.8)] dark:hover:border-white/50 dark:hover:text-white";
 
 export function FollowButton({ target, variant = "label", className = "" }: FollowButtonProps) {
   const { isFollowing, toggleFollow } = useFollows();

@@ -101,7 +101,7 @@ export default async function PostPreviewPage({ params }: { params: Params }) {
         </div>
 
         {/* Main Preview Card */}
-        <article className="relative overflow-hidden rounded-sm border border-neutral-950/20 bg-white p-5 sm:p-7 dark:border-white/20 dark:bg-[#111111]">
+        <article className="relative overflow-hidden rounded-sm border border-neutral-950/20 bg-white p-5 shadow-[0_1px_2px_rgba(10,10,10,0.06),0_4px_10px_rgba(10,10,10,0.03)] sm:p-7 dark:border-white/20 dark:bg-[#111111] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_8px_20px_rgba(0,0,0,0.9)]">
           <div
             className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-14 opacity-75 dark:opacity-50"
             style={{
@@ -192,7 +192,7 @@ export default async function PostPreviewPage({ params }: { params: Params }) {
         {related.length > 0 && (
           <section
             aria-label="Related engineering posts"
-            className="-mx-4 mt-10 flex-1 border-t border-neutral-950/15 bg-white/45 px-4 pt-5 pb-14 sm:-mx-6 sm:px-6 sm:pt-6 sm:pb-16 min-[928px]:rounded-t-sm min-[928px]:border-x dark:border-white/15 dark:bg-[#0c0c0c]/75 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
+            className="-mx-4 mt-10 flex-1 border-t border-neutral-950/15 bg-white/45 px-4 pt-5 pb-14 shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_-2px_10px_rgba(10,10,10,0.025)] sm:-mx-6 sm:px-6 sm:pt-6 sm:pb-16 min-[928px]:rounded-t-sm min-[928px]:border-x dark:border-white/15 dark:bg-[#0c0c0c]/75 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.10)]"
           >
             <h2 className="mb-4 font-mono text-xs font-bold uppercase tracking-wider text-neutral-950/60 dark:text-white/60">
               {allSameCompany ? `More from ${companyName}` : "Related engineering posts"}

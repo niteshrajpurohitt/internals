@@ -33,7 +33,7 @@ export default function TermsPage() {
         </header>
 
         {/* Framed Legal Content */}
-        <article className="-mx-4 flex-1 border-t border-neutral-950/15 bg-white/45 px-4 pt-6 pb-14 sm:-mx-6 sm:px-6 sm:pt-8 sm:pb-16 min-[928px]:rounded-t-sm min-[928px]:border-x dark:border-white/15 dark:bg-[#0c0c0c]/75 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+        <article className="-mx-4 flex-1 border-t border-neutral-950/15 bg-white/45 px-4 pt-6 pb-14 shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_-2px_10px_rgba(10,10,10,0.025)] sm:-mx-6 sm:px-6 sm:pt-8 sm:pb-16 min-[928px]:rounded-t-sm min-[928px]:border-x dark:border-white/15 dark:bg-[#0c0c0c]/75 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.10)]">
           <div className="space-y-6 font-sans text-sm leading-relaxed text-neutral-950/80 dark:text-white/80">
             <section className="space-y-2">
               <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-neutral-950 dark:text-white">

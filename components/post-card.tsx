@@ -46,7 +46,7 @@ export function PostCard({ post, animateEntrance = false }: PostCardProps) {
       initial={animateEntrance ? { opacity: 0, scale: 0.992 } : false}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-      className="group relative flex flex-col justify-between overflow-hidden rounded-sm border border-neutral-950/20 bg-white p-4 transition-colors duration-150 hover:border-neutral-950/50 sm:p-4.5 dark:border-white/20 dark:bg-[#111111] dark:hover:border-white/50"
+      className="group relative flex flex-col justify-between overflow-hidden rounded-sm border border-neutral-950/20 bg-white p-4 shadow-[0_1px_2px_rgba(10,10,10,0.06),0_4px_10px_rgba(10,10,10,0.03)] transition-colors duration-150 hover:border-neutral-950/50 sm:p-4.5 dark:border-white/20 dark:bg-[#111111] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_8px_20px_rgba(0,0,0,0.9)] dark:hover:border-white/50"
     >
       <div
         className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-11 opacity-75 transition-opacity duration-200 group-hover:opacity-100 dark:opacity-50 dark:group-hover:opacity-80"

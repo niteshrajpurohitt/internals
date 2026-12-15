@@ -466,8 +466,8 @@ export function Feed({
               }}
               className={`inline-flex h-7 shrink-0 cursor-pointer items-center justify-center rounded-xs border px-3 text-xs font-bold uppercase whitespace-nowrap transition-opacity duration-100 ${
                 isActive
-                  ? "border-neutral-950 bg-neutral-950 text-white dark:border-white dark:bg-white dark:text-black"
-                  : "border-neutral-950/20 bg-white text-neutral-950/70 hover:border-neutral-950/50 hover:text-neutral-950 dark:border-white/20 dark:bg-[#111111] dark:text-white/70 dark:hover:border-white/50 dark:hover:text-white"
+                  ? "border-neutral-950 bg-neutral-950 text-white shadow-[0_1px_2px_rgba(0,0,0,0.16)] dark:border-white dark:bg-white dark:text-black dark:shadow-[0_0_12px_rgba(255,255,255,0.14)]"
+                  : "border-neutral-950/20 bg-white text-neutral-950/70 shadow-[0_1px_1px_rgba(10,10,10,0.04)] hover:border-neutral-950/50 hover:text-neutral-950 dark:border-white/20 dark:bg-[#111111] dark:text-white/70 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.10),0_1px_2px_rgba(0,0,0,0.8)] dark:hover:border-white/50 dark:hover:text-white"
               }`}
             >
               <span className="inline-flex items-center">
@@ -515,7 +515,7 @@ export function Feed({
                   setCompanyDropdownOpen((prev) => !prev);
                   setDurationDropdownOpen(false);
                 }}
-                className="inline-flex h-7 cursor-pointer items-center justify-between gap-1.5 rounded-xs border border-neutral-950/20 bg-white px-2.5 font-mono text-xs font-bold uppercase tracking-wider text-neutral-950/80 transition-opacity duration-100 hover:border-neutral-950/50 hover:text-neutral-950 dark:border-white/20 dark:bg-[#111111] dark:text-white/80 dark:hover:border-white/50 dark:hover:text-white"
+                className="inline-flex h-7 cursor-pointer items-center justify-between gap-1.5 rounded-xs border border-neutral-950/20 bg-white px-2.5 font-mono text-xs font-bold uppercase tracking-wider text-neutral-950/80 shadow-[0_1px_1px_rgba(10,10,10,0.04)] transition-opacity duration-100 hover:border-neutral-950/50 hover:text-neutral-950 dark:border-white/20 dark:bg-[#111111] dark:text-white/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.10),0_1px_2px_rgba(0,0,0,0.8)] dark:hover:border-white/50 dark:hover:text-white"
               >
                 <span>{currentCompanyLabel}</span>
                 <ChevronDown
@@ -587,7 +587,7 @@ export function Feed({
                   setDurationDropdownOpen((prev) => !prev);
                   setCompanyDropdownOpen(false);
                 }}
-                className="inline-flex h-7 cursor-pointer items-center justify-between gap-1.5 rounded-xs border border-neutral-950/20 bg-white px-2.5 font-mono text-xs font-bold uppercase tracking-wider text-neutral-950/80 transition-opacity duration-100 hover:border-neutral-950/50 hover:text-neutral-950 dark:border-white/20 dark:bg-[#111111] dark:text-white/80 dark:hover:border-white/50 dark:hover:text-white"
+                className="inline-flex h-7 cursor-pointer items-center justify-between gap-1.5 rounded-xs border border-neutral-950/20 bg-white px-2.5 font-mono text-xs font-bold uppercase tracking-wider text-neutral-950/80 shadow-[0_1px_1px_rgba(10,10,10,0.04)] transition-opacity duration-100 hover:border-neutral-950/50 hover:text-neutral-950 dark:border-white/20 dark:bg-[#111111] dark:text-white/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.10),0_1px_2px_rgba(0,0,0,0.8)] dark:hover:border-white/50 dark:hover:text-white"
               >
                 <span>{currentDurationLabel}</span>
                 <ChevronDown
@@ -680,7 +680,7 @@ export function Feed({
                 <button
                   type="button"
                   onClick={() => setRetryTrigger((prev) => prev + 1)}
-                  className="inline-flex h-8 cursor-pointer items-center justify-center rounded-xs border border-neutral-950 bg-neutral-950 px-5 font-mono text-xs font-bold uppercase tracking-wider text-white transition-all hover:bg-neutral-800 active:scale-98 dark:border-white dark:bg-white dark:text-black dark:hover:bg-white/90"
+                  className="inline-flex h-8 cursor-pointer items-center justify-center rounded-xs border border-neutral-950 bg-neutral-950 px-5 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-[0_1px_2px_rgba(0,0,0,0.16)] transition-all hover:bg-neutral-800 active:scale-98 dark:border-white dark:bg-white dark:text-black dark:shadow-[0_0_12px_rgba(255,255,255,0.14)] dark:hover:bg-white/90"
                 >
                   Retry
                 </button>
@@ -691,7 +691,7 @@ export function Feed({
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="inline-flex h-9 cursor-pointer items-center justify-center rounded-xs border border-neutral-950 bg-neutral-950 px-6 font-mono text-xs font-bold uppercase tracking-wider text-white transition-all hover:bg-neutral-800 active:scale-98 dark:border-white dark:bg-white dark:text-black dark:hover:bg-white/90"
+                className="inline-flex h-9 cursor-pointer items-center justify-center rounded-xs border border-neutral-950 bg-neutral-950 px-6 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-[0_1px_2px_rgba(0,0,0,0.16)] transition-all hover:bg-neutral-800 active:scale-98 dark:border-white dark:bg-white dark:text-black dark:shadow-[0_0_12px_rgba(255,255,255,0.14)] dark:hover:bg-white/90"
               >
                 {selectedCategory === "Saved"
                   ? "NO SAVED ARTICLES YET"
@@ -713,7 +713,7 @@ export function Feed({
             type="button"
             onClick={loadMorePosts}
             disabled={isLoadingMore}
-            className="inline-flex h-9 min-w-36 cursor-pointer items-center justify-center rounded-xs border border-neutral-950 bg-neutral-950 px-7 font-mono text-xs font-bold tracking-wider text-white transition-all hover:bg-neutral-800 active:scale-98 disabled:cursor-default disabled:opacity-70 dark:border-white dark:bg-white dark:text-black dark:hover:bg-white/90"
+            className="inline-flex h-9 min-w-36 cursor-pointer items-center justify-center rounded-xs border border-neutral-950 bg-neutral-950 px-7 font-mono text-xs font-bold tracking-wider text-white shadow-[0_1px_2px_rgba(0,0,0,0.16)] transition-all hover:bg-neutral-800 active:scale-98 disabled:cursor-default disabled:opacity-70 dark:border-white dark:bg-white dark:text-black dark:shadow-[0_0_12px_rgba(255,255,255,0.14)] dark:hover:bg-white/90"
           >
             {isLoadingMore ? (
               <div

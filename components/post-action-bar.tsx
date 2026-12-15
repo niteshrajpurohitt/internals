@@ -72,7 +72,7 @@ export function PostActionBar({
         href={safeSourceUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className={`inline-flex ${btnHeight} ${primaryPad} ${btnText} items-center justify-center border border-neutral-950 bg-neutral-950 font-mono font-bold uppercase tracking-wider text-white transition-colors hover:bg-neutral-800 dark:border-white dark:bg-white dark:text-black dark:hover:bg-white/90`}
+        className={`inline-flex ${btnHeight} ${primaryPad} ${btnText} items-center justify-center rounded-xs border border-neutral-950 bg-neutral-950 font-mono font-bold uppercase tracking-wider text-white transition-colors hover:bg-neutral-800 dark:border-white dark:bg-white dark:text-black dark:hover:bg-white/90`}
       >
         <span>Read</span>
         <ArrowUpRight className={`${iconSize} transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5`} />
@@ -88,7 +88,7 @@ export function PostActionBar({
         }}
         aria-pressed={isSaved}
         aria-label={isSaved ? "Remove from saved" : "Save article"}
-        className={`relative inline-flex ${btnHeight} ${secondaryPad} ${btnText} cursor-pointer items-center justify-center border font-mono font-bold uppercase tracking-wider transition-colors ${
+        className={`relative inline-flex ${btnHeight} ${secondaryPad} ${btnText} cursor-pointer items-center justify-center rounded-xs border font-mono font-bold uppercase tracking-wider transition-colors ${
           isSaved
             ? "border-neutral-950 bg-neutral-950 text-white dark:border-white dark:bg-white dark:text-black"
             : "border-neutral-950/20 bg-white text-neutral-950/80 hover:border-neutral-950/50 hover:text-neutral-950 dark:border-white/20 dark:bg-[#080808] dark:text-white/80 dark:hover:border-white/50 dark:hover:text-white"
@@ -100,7 +100,7 @@ export function PostActionBar({
             initial={{ scale: 1, opacity: 0.7 }}
             animate={{ scale: 1.35, opacity: 0 }}
             transition={{ duration: 0.38, ease: "easeOut" }}
-            className="pointer-events-none absolute -inset-px border border-neutral-950 dark:border-white"
+            className="pointer-events-none absolute -inset-px rounded-xs border border-neutral-950 dark:border-white"
             aria-hidden="true"
           />
         )}
@@ -122,7 +122,7 @@ export function PostActionBar({
         transition={{ type: "spring", stiffness: 500, damping: 25 }}
         onClick={handleShare}
         aria-label="Share article"
-        className={`inline-flex ${btnHeight} ${secondaryPad} ${btnText} cursor-pointer items-center justify-center border font-mono font-bold uppercase tracking-wider transition-colors ${
+        className={`inline-flex ${btnHeight} ${secondaryPad} ${btnText} cursor-pointer items-center justify-center rounded-xs border font-mono font-bold uppercase tracking-wider transition-colors ${
           copiedRecently
             ? "border-neutral-950 bg-neutral-950 text-white dark:border-white dark:bg-white dark:text-black"
             : "border-neutral-950/20 bg-white text-neutral-950/80 hover:border-neutral-950/50 hover:text-neutral-950 dark:border-white/20 dark:bg-[#080808] dark:text-white/80 dark:hover:border-white/50 dark:hover:text-white"

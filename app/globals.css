@@ -2,25 +2,23 @@
 
 @theme {
   --font-sans:
-    var(--font-space-grotesk), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    var(--font-ibm-plex-sans), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
     Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono:
-    var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
     "Liberation Mono", "Courier New", monospace;
 }
 
 /* ─── Custom dark variant — triggers on [data-theme="dark"] ancestor ─────── */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* ─── Crosshair & CAD dimension tokens ───────────────────────────────────── */
+/* ─── CAD dimension tokens ───────────────────────────────────────────────── */
 :root {
-  --crosshair-color: #0a0a0a;
   --cad-dim-line: rgba(10, 10, 10, 0.15);
   --cad-dim-color: rgba(10, 10, 10, 0.45);
 }
 
 [data-theme="dark"] {
-  --crosshair-color: #ffffff;
   --cad-dim-line: rgba(255, 255, 255, 0.15);
   --cad-dim-color: rgba(255, 255, 255, 0.45);
 }
@@ -50,33 +48,6 @@ body {
 
 body {
   min-height: 100vh;
-}
-
-/* ─── CAD Corner Markers (Diagonal Corner Dots) ─────────────────────────── */
-.cad-crosshair {
-  position: relative;
-}
-
-.cad-crosshair::before,
-.cad-crosshair::after {
-  content: "";
-  position: absolute;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background-color: var(--crosshair-color);
-  pointer-events: none;
-  z-index: 2;
-}
-
-.cad-crosshair::before {
-  top: -2.5px;
-  left: -2.5px;
-}
-
-.cad-crosshair::after {
-  bottom: -2.5px;
-  right: -2.5px;
 }
 
 /* ─── CAD Dimension Line ─────────────────────────────────────────────────── */

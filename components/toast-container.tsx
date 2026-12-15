@@ -67,7 +67,7 @@ export function ToastContainer() {
                   right: 0,
                   transformOrigin: "bottom center",
                 }}
-                className={`flex cursor-pointer select-none items-center justify-center text-center border bg-white px-4 py-2 font-mono text-xs shadow-2xl transition-colors dark:bg-[#111111] ${
+                className={`flex cursor-pointer select-none items-center justify-center text-center rounded-sm border bg-white px-4 py-2 font-mono text-xs shadow-2xl transition-colors dark:bg-[#111111] ${
                   toast.type === "error"
                     ? "border-red-500/40 text-neutral-950 dark:border-red-400/40 dark:text-white"
                     : "border-neutral-950 text-neutral-950 dark:border-white dark:text-white"

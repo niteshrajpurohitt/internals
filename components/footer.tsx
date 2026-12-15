@@ -124,7 +124,7 @@ export function Footer() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="cad-crosshair relative w-full max-w-md border border-neutral-950/25 bg-white px-5 pb-6 pt-3 shadow-2xl sm:px-6 dark:border-white/25 dark:bg-[#111111]"
+            className="relative w-full max-w-md rounded-sm border border-neutral-950/25 bg-white px-5 pb-6 pt-3 shadow-2xl sm:px-6 dark:border-white/25 dark:bg-[#111111]"
           >
             {/* Top Header: Simple Text Close matching Login Modal */}
             <div className="mb-2 flex justify-end">
@@ -138,7 +138,7 @@ export function Footer() {
             </div>
 
             {/* Framed Content Box */}
-            <div className="flex w-full flex-col border border-dashed border-neutral-950/20 bg-[#f4f3ef]/60 p-4 sm:p-5 dark:border-white/20 dark:bg-[#080808]/70">
+            <div className="flex w-full flex-col rounded-xs border border-dashed border-neutral-950/20 bg-[#f4f3ef]/60 p-4 sm:p-5 dark:border-white/20 dark:bg-[#080808]/70">
               <div className="space-y-3 font-sans text-xs leading-relaxed text-neutral-950/80 dark:text-white/80">
                 <p>
                   <strong className="text-neutral-950 dark:text-white">Zero Tracking:</strong> We do not use third-party analytics trackers, advertising pixels, or selling of personal data. Browsing the feed is completely anonymous.
@@ -178,7 +178,7 @@ export function Footer() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="cad-crosshair relative w-full max-w-md border border-neutral-950/25 bg-white px-5 pb-5 pt-2.5 shadow-2xl sm:px-6 sm:pb-6 sm:pt-3 dark:border-white/25 dark:bg-[#111111]"
+            className="relative w-full max-w-md rounded-sm border border-neutral-950/25 bg-white px-5 pb-5 pt-2.5 shadow-2xl sm:px-6 sm:pb-6 sm:pt-3 dark:border-white/25 dark:bg-[#111111]"
           >
             {/* Top Header: Simple Text Close matching Login Modal */}
             <div className="mb-2 flex justify-end">
@@ -192,7 +192,7 @@ export function Footer() {
             </div>
 
             {/* Framed Content Box */}
-            <div className="flex w-full flex-col border border-dashed border-neutral-950/20 bg-[#f4f3ef]/60 p-4 sm:p-5 dark:border-white/20 dark:bg-[#080808]/70">
+            <div className="flex w-full flex-col rounded-xs border border-dashed border-neutral-950/20 bg-[#f4f3ef]/60 p-4 sm:p-5 dark:border-white/20 dark:bg-[#080808]/70">
               <div className="space-y-3 font-sans text-xs leading-relaxed text-neutral-950/80 dark:text-white/80">
                 <p>
                   <strong className="text-neutral-950 dark:text-white">Discovery Index:</strong> Internals functions strictly as a discovery directory. We index public RSS feeds and route all discovery traffic directly to the original author’s publication site.
@@ -215,7 +215,7 @@ export function Footer() {
                 href="https://github.com/niteshrajpurohitt/internals/issues/new?title=Delist+Request:+[Company+Name]&body=**Company+/+Blog+Name:**%0A%0A**Feed+URL:**%0A%0A**Reason+/+Notes:**%0A"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-10 w-full cursor-pointer items-center justify-center gap-2 border border-neutral-950/25 bg-neutral-950 font-semibold text-white shadow-xs transition-all hover:bg-neutral-800 dark:border-white/25 dark:bg-white dark:text-black dark:hover:bg-neutral-100"
+                className="flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-xs border border-neutral-950/25 bg-neutral-950 font-semibold text-white shadow-xs transition-all hover:bg-neutral-800 dark:border-white/25 dark:bg-white dark:text-black dark:hover:bg-neutral-100"
               >
                 <span>Open GitHub Delist Request</span>
                 <ExternalLink className="h-3.5 w-3.5" />

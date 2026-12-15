@@ -11,8 +11,8 @@ export const size = {
 export const contentType = "image/png";
 
 const fontAssets = Promise.all([
-  readFile(join(process.cwd(), "assets/fonts/SpaceGrotesk-Bold.woff")),
-  readFile(join(process.cwd(), "assets/fonts/JetBrainsMono-Medium.woff")),
+  readFile(join(process.cwd(), "assets/fonts/IBMPlexSans-Bold.woff")),
+  readFile(join(process.cwd(), "assets/fonts/IBMPlexMono-Medium.woff")),
 ]);
 
 function truncate(text: string, max: number): string {
@@ -26,7 +26,7 @@ export default async function PostOpenGraphImage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const [post, [spaceGroteskBold, jetbrainsMonoMedium]] = await Promise.all([
+  const [post, [ibmPlexSansBold, ibmPlexMonoMedium]] = await Promise.all([
     findPostBySlug(slug),
     fontAssets,
   ]);
@@ -77,7 +77,7 @@ export default async function PostOpenGraphImage({
             </svg>
             <span
               style={{
-                fontFamily: "JetBrains Mono",
+                fontFamily: "IBM Plex Mono",
                 fontSize: 20,
                 fontWeight: 500,
                 color: "#ffffff",
@@ -96,6 +96,7 @@ export default async function PostOpenGraphImage({
               fontSize: 17,
               color: "#d4d4d4",
               border: "1px solid rgba(255,255,255,0.22)",
+              borderRadius: 2,
               backgroundColor: "rgba(17,17,17,0.9)",
               padding: "8px 16px",
             }}
@@ -115,7 +116,7 @@ export default async function PostOpenGraphImage({
         >
           <div
             style={{
-              fontFamily: "Space Grotesk",
+              fontFamily: "IBM Plex Sans",
               fontSize: titleFontSize,
               fontWeight: 700,
               color: "#ffffff",
@@ -154,10 +155,11 @@ export default async function PostOpenGraphImage({
               <span
                 key={tag}
                 style={{
-                  fontFamily: "JetBrains Mono",
+                  fontFamily: "IBM Plex Mono",
                   fontSize: 14,
                   color: "#d4d4d4",
                   border: "1px solid rgba(255,255,255,0.2)",
+                  borderRadius: 2,
                   backgroundColor: "#111111",
                   padding: "6px 12px",
                   textTransform: "uppercase",
@@ -184,14 +186,14 @@ export default async function PostOpenGraphImage({
       ...size,
       fonts: [
         {
-          name: "Space Grotesk",
-          data: spaceGroteskBold,
+          name: "IBM Plex Sans",
+          data: ibmPlexSansBold,
           weight: 700,
           style: "normal",
         },
         {
-          name: "JetBrains Mono",
-          data: jetbrainsMonoMedium,
+          name: "IBM Plex Mono",
+          data: ibmPlexMonoMedium,
           weight: 500,
           style: "normal",
         },

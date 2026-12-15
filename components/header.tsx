@@ -67,7 +67,7 @@ export function Header() {
               }
             }}
             action=""
-            className="group relative flex h-7 w-28 items-center border border-neutral-950/20 bg-white font-mono text-[11px] transition-colors focus-within:border-neutral-950/50 sm:w-36 dark:border-white/20 dark:bg-[#111111] dark:focus-within:border-white/55"
+            className="group relative flex h-7 w-28 items-center rounded-xs border border-neutral-950/20 bg-white font-mono text-[11px] transition-colors focus-within:border-neutral-950/50 sm:w-36 dark:border-white/20 dark:bg-[#111111] dark:focus-within:border-white/55"
           >
             <Search className="pointer-events-none ml-2 h-3 w-3 shrink-0 text-neutral-950/40 transition-colors group-focus-within:text-neutral-950/70 dark:text-white/40 dark:group-focus-within:text-white/80" />
             <input
@@ -112,7 +112,7 @@ export function Header() {
             whileTap={{ scale: 0.90 }}
             aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
             title={theme === "dark" ? "Light mode" : "Dark mode"}
-            className="relative flex h-7 w-7 overflow-hidden cursor-pointer items-center justify-center border border-neutral-950/20 bg-white text-neutral-950 hover:border-neutral-950/50 dark:border-white/20 dark:bg-black dark:text-white dark:hover:border-white/50"
+            className="relative flex h-7 w-7 overflow-hidden cursor-pointer items-center justify-center rounded-xs border border-neutral-950/20 bg-white text-neutral-950 hover:border-neutral-950/50 dark:border-white/20 dark:bg-black dark:text-white dark:hover:border-white/50"
           >
             <AnimatePresence initial={false}>
               <motion.div
@@ -144,7 +144,7 @@ export function Header() {
               onClick={signOut}
               title={`Signed in as ${user.email || "developer"} — click to sign out`}
               aria-label="Sign out"
-              className="flex h-7 cursor-pointer items-center justify-center gap-1.5 border border-neutral-950/25 bg-white px-2 sm:px-2.5 font-mono text-[11px] whitespace-nowrap text-neutral-950 transition-all hover:border-neutral-950 hover:bg-neutral-100 dark:border-white/25 dark:bg-[#111111] dark:text-white dark:hover:border-white dark:hover:bg-neutral-900"
+              className="flex h-7 cursor-pointer items-center justify-center gap-1.5 rounded-xs border border-neutral-950/25 bg-white px-2 sm:px-2.5 font-mono text-[11px] whitespace-nowrap text-neutral-950 transition-all hover:border-neutral-950 hover:bg-neutral-100 dark:border-white/25 dark:bg-[#111111] dark:text-white dark:hover:border-white dark:hover:bg-neutral-900"
             >
               <LogOut className="h-3.5 w-3.5 text-neutral-950/70 dark:text-white/70" />
               <span className="hidden sm:inline">SIGN OUT</span>
@@ -157,7 +157,7 @@ export function Header() {
               onClick={openLoginModal}
               title="Sign in"
               aria-label="Sign in"
-              className="relative flex h-7 cursor-pointer items-center justify-center gap-1.5 border border-neutral-950 bg-neutral-950 px-2 sm:px-2.5 font-mono text-[11px] font-semibold whitespace-nowrap text-white transition-colors dark:border-white dark:bg-white dark:text-neutral-950"
+              className="relative flex h-7 cursor-pointer items-center justify-center gap-1.5 rounded-xs border border-neutral-950 bg-neutral-950 px-2 sm:px-2.5 font-mono text-[11px] font-semibold whitespace-nowrap text-white transition-colors dark:border-white dark:bg-white dark:text-neutral-950"
             >
               {/* Concentric Double-Border Clearance Ring (Animated with Motion) */}
               <motion.span
@@ -167,7 +167,7 @@ export function Header() {
                   tap: { scale: 0.97, opacity: 0.8 },
                 }}
                 transition={{ type: "spring", stiffness: 480, damping: 26 }}
-                className="pointer-events-none absolute -inset-[3px] border border-neutral-950 dark:border-white"
+                className="pointer-events-none absolute -inset-[3px] rounded-xs border border-neutral-950 dark:border-white"
                 aria-hidden="true"
               />
 

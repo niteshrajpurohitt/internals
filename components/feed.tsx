@@ -464,7 +464,7 @@ export function Feed({
                   }
                 }
               }}
-              className={`inline-flex h-7 shrink-0 cursor-pointer items-center justify-center border px-3 text-xs font-bold uppercase whitespace-nowrap transition-opacity duration-100 ${
+              className={`inline-flex h-7 shrink-0 cursor-pointer items-center justify-center rounded-xs border px-3 text-xs font-bold uppercase whitespace-nowrap transition-opacity duration-100 ${
                 isActive
                   ? "border-neutral-950 bg-neutral-950 text-white dark:border-white dark:bg-white dark:text-black"
                   : "border-neutral-950/20 bg-white text-neutral-950/70 hover:border-neutral-950/50 hover:text-neutral-950 dark:border-white/20 dark:bg-[#111111] dark:text-white/70 dark:hover:border-white/50 dark:hover:text-white"
@@ -515,7 +515,7 @@ export function Feed({
                   setCompanyDropdownOpen((prev) => !prev);
                   setDurationDropdownOpen(false);
                 }}
-                className="inline-flex h-7 cursor-pointer items-center justify-between gap-1.5 border border-neutral-950/20 bg-white px-2.5 font-mono text-xs font-bold uppercase tracking-wider text-neutral-950/80 transition-opacity duration-100 hover:border-neutral-950/50 hover:text-neutral-950 dark:border-white/20 dark:bg-[#111111] dark:text-white/80 dark:hover:border-white/50 dark:hover:text-white"
+                className="inline-flex h-7 cursor-pointer items-center justify-between gap-1.5 rounded-xs border border-neutral-950/20 bg-white px-2.5 font-mono text-xs font-bold uppercase tracking-wider text-neutral-950/80 transition-opacity duration-100 hover:border-neutral-950/50 hover:text-neutral-950 dark:border-white/20 dark:bg-[#111111] dark:text-white/80 dark:hover:border-white/50 dark:hover:text-white"
               >
                 <span>{currentCompanyLabel}</span>
                 <ChevronDown
@@ -533,7 +533,7 @@ export function Feed({
                     exit={{ opacity: 0, scale: 0.96, y: -4 }}
                     style={{ transformOrigin: "top left" }}
                     transition={{ duration: 0.12, ease: "easeOut" }}
-                    className="absolute left-0 top-full z-50 mt-1 max-h-64 min-w-[200px] overflow-y-auto border border-neutral-950/25 bg-white py-1 shadow-lg font-mono text-xs uppercase dark:border-white/25 dark:bg-[#111111]"
+                    className="absolute left-0 top-full z-50 mt-1 max-h-64 min-w-[200px] overflow-y-auto rounded-sm border border-neutral-950/25 bg-white py-1 shadow-lg font-mono text-xs uppercase dark:border-white/25 dark:bg-[#111111]"
                   >
                     <button
                       type="button"
@@ -587,7 +587,7 @@ export function Feed({
                   setDurationDropdownOpen((prev) => !prev);
                   setCompanyDropdownOpen(false);
                 }}
-                className="inline-flex h-7 cursor-pointer items-center justify-between gap-1.5 border border-neutral-950/20 bg-white px-2.5 font-mono text-xs font-bold uppercase tracking-wider text-neutral-950/80 transition-opacity duration-100 hover:border-neutral-950/50 hover:text-neutral-950 dark:border-white/20 dark:bg-[#111111] dark:text-white/80 dark:hover:border-white/50 dark:hover:text-white"
+                className="inline-flex h-7 cursor-pointer items-center justify-between gap-1.5 rounded-xs border border-neutral-950/20 bg-white px-2.5 font-mono text-xs font-bold uppercase tracking-wider text-neutral-950/80 transition-opacity duration-100 hover:border-neutral-950/50 hover:text-neutral-950 dark:border-white/20 dark:bg-[#111111] dark:text-white/80 dark:hover:border-white/50 dark:hover:text-white"
               >
                 <span>{currentDurationLabel}</span>
                 <ChevronDown
@@ -605,7 +605,7 @@ export function Feed({
                     exit={{ opacity: 0, scale: 0.96, y: -4 }}
                     style={{ transformOrigin: "top left" }}
                     transition={{ duration: 0.12, ease: "easeOut" }}
-                    className="absolute left-0 top-full z-50 mt-1 min-w-[130px] border border-neutral-950/25 bg-white py-1 shadow-lg font-mono text-xs uppercase dark:border-white/25 dark:bg-[#111111]"
+                    className="absolute left-0 top-full z-50 mt-1 min-w-[130px] rounded-sm border border-neutral-950/25 bg-white py-1 shadow-lg font-mono text-xs uppercase dark:border-white/25 dark:bg-[#111111]"
                   >
                     {DURATION_OPTIONS.map((opt) => (
                       <button
@@ -670,7 +670,7 @@ export function Feed({
             ))
           ) : filterError ? (
             <div className="col-span-full flex w-full flex-col items-center justify-center py-12 text-center">
-              <div className="border border-red-500/30 bg-red-500/10 p-6 font-mono text-xs dark:border-red-400/30">
+              <div className="rounded-sm border border-red-500/30 bg-red-500/10 p-6 font-mono text-xs dark:border-red-400/30">
                 <div className="mb-2 font-bold uppercase tracking-wider text-red-600 dark:text-red-400">
                   Something went wrong
                 </div>
@@ -680,7 +680,7 @@ export function Feed({
                 <button
                   type="button"
                   onClick={() => setRetryTrigger((prev) => prev + 1)}
-                  className="inline-flex h-8 cursor-pointer items-center justify-center border border-neutral-950 bg-neutral-950 px-5 font-mono text-xs font-bold uppercase tracking-wider text-white transition-all hover:bg-neutral-800 active:scale-98 dark:border-white dark:bg-white dark:text-black dark:hover:bg-white/90"
+                  className="inline-flex h-8 cursor-pointer items-center justify-center rounded-xs border border-neutral-950 bg-neutral-950 px-5 font-mono text-xs font-bold uppercase tracking-wider text-white transition-all hover:bg-neutral-800 active:scale-98 dark:border-white dark:bg-white dark:text-black dark:hover:bg-white/90"
                 >
                   Retry
                 </button>
@@ -691,7 +691,7 @@ export function Feed({
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="inline-flex h-9 cursor-pointer items-center justify-center border border-neutral-950 bg-neutral-950 px-6 font-mono text-xs font-bold uppercase tracking-wider text-white transition-all hover:bg-neutral-800 active:scale-98 dark:border-white dark:bg-white dark:text-black dark:hover:bg-white/90"
+                className="inline-flex h-9 cursor-pointer items-center justify-center rounded-xs border border-neutral-950 bg-neutral-950 px-6 font-mono text-xs font-bold uppercase tracking-wider text-white transition-all hover:bg-neutral-800 active:scale-98 dark:border-white dark:bg-white dark:text-black dark:hover:bg-white/90"
               >
                 {selectedCategory === "Saved"
                   ? "NO SAVED ARTICLES YET"
@@ -713,7 +713,7 @@ export function Feed({
             type="button"
             onClick={loadMorePosts}
             disabled={isLoadingMore}
-            className="inline-flex h-9 min-w-36 cursor-pointer items-center justify-center border border-neutral-950 bg-neutral-950 px-7 font-mono text-xs font-bold tracking-wider text-white transition-all hover:bg-neutral-800 active:scale-98 disabled:cursor-default disabled:opacity-70 dark:border-white dark:bg-white dark:text-black dark:hover:bg-white/90"
+            className="inline-flex h-9 min-w-36 cursor-pointer items-center justify-center rounded-xs border border-neutral-950 bg-neutral-950 px-7 font-mono text-xs font-bold tracking-wider text-white transition-all hover:bg-neutral-800 active:scale-98 disabled:cursor-default disabled:opacity-70 dark:border-white dark:bg-white dark:text-black dark:hover:bg-white/90"
           >
             {isLoadingMore ? (
               <div

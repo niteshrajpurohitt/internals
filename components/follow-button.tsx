@@ -12,7 +12,7 @@ interface FollowButtonProps {
 }
 
 const BASE =
-  "inline-flex h-7 shrink-0 cursor-pointer items-center justify-center border font-mono text-xs font-bold uppercase tracking-wider transition-colors duration-100";
+  "inline-flex h-7 shrink-0 cursor-pointer items-center justify-center rounded-xs border font-mono text-xs font-bold uppercase tracking-wider transition-colors duration-100";
 const ON =
   "border-neutral-950 bg-neutral-950 text-white dark:border-white dark:bg-white dark:text-black";
 const OFF =

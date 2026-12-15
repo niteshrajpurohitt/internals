@@ -10,9 +10,9 @@ export const size = {
 export const contentType = "image/png";
 
 export default async function OpenGraphImage() {
-  const [spaceGroteskBold, jetbrainsMonoMedium] = await Promise.all([
-    readFile(join(process.cwd(), "assets/fonts/SpaceGrotesk-Bold.woff")),
-    readFile(join(process.cwd(), "assets/fonts/JetBrainsMono-Medium.woff")),
+  const [ibmPlexSansBold, ibmPlexMonoMedium] = await Promise.all([
+    readFile(join(process.cwd(), "assets/fonts/IBMPlexSans-Bold.woff")),
+    readFile(join(process.cwd(), "assets/fonts/IBMPlexMono-Medium.woff")),
   ]);
 
   return new ImageResponse(
@@ -56,7 +56,7 @@ export default async function OpenGraphImage() {
           </svg>
           <span
             style={{
-              fontFamily: "JetBrains Mono",
+              fontFamily: "IBM Plex Mono",
               fontSize: 22,
               fontWeight: 700,
               letterSpacing: "-0.02em",
@@ -77,7 +77,7 @@ export default async function OpenGraphImage() {
         >
           <div
             style={{
-              fontFamily: "Space Grotesk",
+              fontFamily: "IBM Plex Sans",
               fontSize: 78,
               fontWeight: 700,
               color: "#ffffff",
@@ -97,14 +97,14 @@ export default async function OpenGraphImage() {
       ...size,
       fonts: [
         {
-          name: "Space Grotesk",
-          data: spaceGroteskBold,
+          name: "IBM Plex Sans",
+          data: ibmPlexSansBold,
           weight: 700,
           style: "normal",
         },
         {
-          name: "JetBrains Mono",
-          data: jetbrainsMonoMedium,
+          name: "IBM Plex Mono",
+          data: ibmPlexMonoMedium,
           weight: 500,
           style: "normal",
         },

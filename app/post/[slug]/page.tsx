@@ -94,7 +94,7 @@ export default async function PostPreviewPage({ params }: { params: Params }) {
         </div>
 
         {/* Main Preview Card */}
-        <article className="cad-crosshair relative border border-neutral-950/20 bg-white p-5 sm:p-7 dark:border-white/20 dark:bg-[#111111]">
+        <article className="relative rounded-sm border border-neutral-950/20 bg-white p-5 sm:p-7 dark:border-white/20 dark:bg-[#111111]">
           {/* Source Metadata Bar */}
           <div className="flex flex-wrap items-center gap-2.5 border-b border-neutral-950/15 pb-3.5 font-mono text-xs dark:border-white/15">
             <CompanyAvatar
@@ -151,7 +151,7 @@ export default async function PostPreviewPage({ params }: { params: Params }) {
                 <li key={tag}>
                   <Link
                     href={getTagHref(tag)}
-                    className="inline-flex h-6 items-center border border-neutral-950/20 bg-[#f4f3ef] px-2.5 font-bold uppercase tracking-wider text-neutral-950/75 transition-colors hover:border-neutral-950/50 hover:text-neutral-950 dark:border-white/20 dark:bg-[#080808] dark:text-white/75 dark:hover:border-white/50 dark:hover:text-white"
+                    className="inline-flex h-6 items-center rounded-xs border border-neutral-950/20 bg-[#f4f3ef] px-2.5 font-bold uppercase tracking-wider text-neutral-950/75 transition-colors hover:border-neutral-950/50 hover:text-neutral-950 dark:border-white/20 dark:bg-[#080808] dark:text-white/75 dark:hover:border-white/50 dark:hover:text-white"
                   >
                     {tag}
                   </Link>
@@ -180,7 +180,7 @@ export default async function PostPreviewPage({ params }: { params: Params }) {
             <h2 className="mb-4 font-mono text-xs font-bold uppercase tracking-wider text-neutral-950/60 dark:text-white/60">
               {allSameCompany ? `More from ${companyName}` : "Related engineering posts"}
             </h2>
-            <div className="flex flex-col space-y-3.5">
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
               {related.map((item) => (
                 <PostCard key={item.id} post={item} />
               ))}

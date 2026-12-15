@@ -85,7 +85,7 @@ export function ListingPage({
         <div className="flex justify-center pt-8">
           <Link
             href={browseHref}
-            className="inline-flex h-9 items-center justify-center gap-2 border border-neutral-950 bg-neutral-950 px-6 font-mono text-xs font-bold uppercase tracking-wider text-white transition-all hover:bg-neutral-800 dark:border-white dark:bg-white dark:text-black dark:hover:bg-white/90"
+            className="inline-flex h-9 items-center justify-center gap-2 rounded-xs border border-neutral-950 bg-neutral-950 px-6 font-mono text-xs font-bold uppercase tracking-wider text-white transition-all hover:bg-neutral-800 dark:border-white dark:bg-white dark:text-black dark:hover:bg-white/90"
           >
             {hasMore ? `Browse all ${totalCount} in the feed` : "Filter in the feed"}
             <ArrowRight className="h-3.5 w-3.5" />
@@ -102,7 +102,7 @@ export function ListingPage({
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="inline-flex h-7 items-center border border-neutral-950/20 bg-white px-3 font-bold uppercase text-neutral-950/70 transition-colors hover:border-neutral-950/50 hover:text-neutral-950 dark:border-white/20 dark:bg-[#111111] dark:text-white/70 dark:hover:border-white/50 dark:hover:text-white"
+                    className="inline-flex h-7 items-center rounded-xs border border-neutral-950/20 bg-white px-3 font-bold uppercase text-neutral-950/70 transition-colors hover:border-neutral-950/50 hover:text-neutral-950 dark:border-white/20 dark:bg-[#111111] dark:text-white/70 dark:hover:border-white/50 dark:hover:text-white"
                   >
                     {item.label}
                   </Link>

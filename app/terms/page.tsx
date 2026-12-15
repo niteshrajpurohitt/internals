@@ -33,7 +33,7 @@ export default function TermsPage() {
         </header>
 
         {/* Content Box */}
-        <div className="cad-crosshair relative max-w-3xl border border-neutral-950/25 bg-white p-6 sm:p-8 dark:border-white/25 dark:bg-[#111111]">
+        <div className="relative max-w-3xl rounded-sm border border-neutral-950/25 bg-white p-6 sm:p-8 dark:border-white/25 dark:bg-[#111111]">
           <div className="space-y-6 font-sans text-sm leading-relaxed text-neutral-950/80 dark:text-white/80">
             <section className="space-y-2">
               <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-neutral-950 dark:text-white">

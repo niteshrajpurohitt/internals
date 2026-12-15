@@ -35,8 +35,11 @@ export function Header() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-[#f4f3ef]/80 backdrop-blur-md dark:bg-[#080808]/90">
-      <Container size="default" className="flex h-13 items-center justify-between gap-4">
+    <header className="pointer-events-none sticky top-0 z-40 w-full">
+      <Container
+        size="default"
+        className="pointer-events-auto flex h-13 items-center justify-between gap-4 border-b border-neutral-950/15 bg-white/75 backdrop-blur-md min-[928px]:rounded-b-sm min-[928px]:border-x dark:border-white/15 dark:bg-[#0c0c0c]/85 dark:shadow-[inset_0_-1px_0_rgba(255,255,255,0.04)]"
+      >
 
         {/* Brand */}
         <Link
@@ -177,12 +180,6 @@ export function Header() {
           )}
         </div>
       </Container>
-
-      {/* Subtle dissolve strip so scrolling content softly transitions under the header */}
-      <div
-        className="pointer-events-none absolute top-full left-0 right-0 h-3.5 bg-gradient-to-b from-[#f4f3ef]/70 to-transparent dark:from-[#080808]/85"
-        aria-hidden="true"
-      />
     </header>
   );
 }

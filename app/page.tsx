@@ -98,13 +98,16 @@ async function FeedSection({ searchParams }: { searchParams: HomeSearchParams })
 
 export default function HomePage({ searchParams }: { searchParams: HomeSearchParams }) {
   return (
-    <main className="flex min-h-screen flex-col justify-between">
-      <Container size="default" className="pt-8 pb-4 sm:pt-10">
+    <main className="flex flex-1 flex-col justify-between">
+      <Container size="default" className="flex flex-1 flex-col pt-8 pb-0 sm:pt-10">
         {/* Hero Section */}
         <Hero />
 
         {/* Interactive Client Feed (Search, Filter, Cards) — streamed in */}
-        <section aria-label="Engineering Posts Feed">
+        <section
+          aria-label="Engineering Posts Feed"
+          className="-mx-4 flex-1 border-t border-neutral-950/15 bg-white/45 px-4 pt-4 pb-14 sm:-mx-6 sm:px-6 sm:pt-5 sm:pb-16 min-[928px]:rounded-t-sm min-[928px]:border-x dark:border-white/15 dark:bg-[#0c0c0c]/75 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
+        >
           <Suspense fallback={<FeedSkeleton />}>
             <FeedSection searchParams={searchParams} />
           </Suspense>
@@ -112,7 +115,7 @@ export default function HomePage({ searchParams }: { searchParams: HomeSearchPar
       </Container>
 
       {/* Sleek Footer with Fair Use Guardrails */}
-      <Footer />
+      <Footer className="mt-0" />
     </main>
   );
 }

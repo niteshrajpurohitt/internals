@@ -7,7 +7,7 @@ import { TOPIC_CATEGORIES, categoryToSlug } from "@/lib/feed-filters";
 import { Container } from "@/components/container";
 import TechText from "@/components/tech-text";
 
-export function Footer() {
+export function Footer({ className = "mt-16" }: { className?: string }) {
   const [activeModal, setActiveModal] = useState<"privacy" | "delist" | null>(null);
 
   // Close modals on Escape key
@@ -22,11 +22,12 @@ export function Footer() {
   }, [activeModal]);
 
   return (
-    <footer className="relative mt-16 w-full overflow-hidden border-t border-neutral-950/15 bg-[#f4f3ef] font-mono text-xs text-neutral-950/70 dark:border-white/15 dark:bg-[#080808] dark:text-white/70">
+    <footer className={`relative w-full overflow-hidden border-t border-neutral-950/15 bg-[#f4f3ef] font-mono text-xs text-neutral-950/70 dark:border-white/15 dark:bg-[#080808] dark:text-white/70 ${className}`}>
       {/* Subtle bottom horizon wash blending signature company accent colors */}
       <div
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-16 opacity-70 sm:h-20 dark:opacity-55"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 opacity-70 dark:opacity-55"
         style={{
+          height: "clamp(1.75rem, 6vw, 5rem)",
           background:
             "linear-gradient(to right, rgba(94, 106, 210, 0.24) 0%, rgba(16, 163, 127, 0.22) 26%, rgba(243, 128, 32, 0.22) 52%, rgba(229, 9, 20, 0.22) 76%, rgba(0, 196, 204, 0.24) 100%)",
           maskImage:

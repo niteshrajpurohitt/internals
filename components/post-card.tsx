@@ -49,7 +49,7 @@ export function PostCard({ post, animateEntrance = false }: PostCardProps) {
       className="group relative flex flex-col justify-between overflow-hidden rounded-sm border border-neutral-950/20 bg-white p-4 shadow-[0_1px_2px_rgba(10,10,10,0.06),0_4px_10px_rgba(10,10,10,0.03)] transition-colors duration-150 hover:border-neutral-950/50 sm:p-4.5 dark:border-white/20 dark:bg-[#111111] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_8px_20px_rgba(0,0,0,0.9)] dark:hover:border-white/50"
     >
       <div
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-11 opacity-75 transition-opacity duration-200 group-hover:opacity-100 dark:opacity-50 dark:group-hover:opacity-80"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-13 opacity-75 transition-opacity duration-200 group-hover:opacity-100 dark:opacity-50 dark:group-hover:opacity-80"
         style={{
           background: `linear-gradient(to top, rgba(${accentRgb}, 0.24) 0%, rgba(${accentRgb}, 0.08) 55%, transparent 100%)`,
         }}
@@ -58,31 +58,29 @@ export function PostCard({ post, animateEntrance = false }: PostCardProps) {
 
       <div className="relative z-[1] flex flex-1 flex-col">
         {/* Header metadata strip */}
-        <div className="flex flex-wrap items-center gap-2 border-b border-neutral-950/15 pb-2.5 font-mono text-xs dark:border-white/15">
-          <CompanyAvatar
-            websiteUrl={company?.website_url}
-            companyName={companyName}
-            slug={company?.slug}
-          />
+        <div className="flex items-center justify-between gap-2 border-b border-neutral-950/15 pb-2.5 font-mono text-xs dark:border-white/15">
+          <div className="flex min-w-0 items-center gap-2">
+            <CompanyAvatar
+              websiteUrl={company?.website_url}
+              companyName={companyName}
+              slug={company?.slug}
+            />
 
-          <span className="font-mono text-[11px] font-bold tracking-wider text-neutral-950 uppercase dark:text-white">
-            {companyName}
-          </span>
+            <span className="truncate font-mono text-[11px] font-bold tracking-wider text-neutral-950 uppercase dark:text-white">
+              {companyName}
+            </span>
+          </div>
 
-          <span className="text-neutral-950/40 dark:text-white/40">·</span>
+          <div className="flex shrink-0 items-center gap-1.5 text-[10px] text-neutral-950/55 dark:text-white/55">
+            <span>{getRelativeTime(post.published_at)}</span>
 
-          <span className="text-[10px] text-neutral-950/55 dark:text-white/55">
-            {getRelativeTime(post.published_at)}
-          </span>
-
-          {post.read_time && (
-            <>
-              <span className="text-neutral-950/40 dark:text-white/40">·</span>
-              <span className="text-[10px] text-neutral-950/55 dark:text-white/55">
-                {post.read_time}
-              </span>
-            </>
-          )}
+            {post.read_time && (
+              <>
+                <span className="text-neutral-950/40 dark:text-white/40">·</span>
+                <span>{post.read_time}</span>
+              </>
+            )}
+          </div>
         </div>
 
         {/* Title (stretched link covers the card cleanly without nesting buttons inside <a>) */}

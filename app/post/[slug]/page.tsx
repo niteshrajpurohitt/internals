@@ -103,7 +103,7 @@ export default async function PostPreviewPage({ params }: { params: Params }) {
         {/* Main Preview Card */}
         <article className="relative overflow-hidden rounded-sm border border-neutral-950/20 bg-white p-5 shadow-[0_1px_2px_rgba(10,10,10,0.06),0_4px_10px_rgba(10,10,10,0.03)] sm:p-7 dark:border-white/20 dark:bg-[#111111] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_8px_20px_rgba(0,0,0,0.9)]">
           <div
-            className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-14 opacity-75 dark:opacity-50"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-16 sm:h-[76px] opacity-75 dark:opacity-50"
             style={{
               background: `linear-gradient(to top, rgba(${accentRgb}, 0.24) 0%, rgba(${accentRgb}, 0.08) 55%, transparent 100%)`,
             }}
@@ -112,42 +112,40 @@ export default async function PostPreviewPage({ params }: { params: Params }) {
 
           <div className="relative z-[1]">
             {/* Source Metadata Bar */}
-            <div className="flex flex-wrap items-center gap-2.5 border-b border-neutral-950/15 pb-3.5 font-mono text-xs dark:border-white/15">
-              <CompanyAvatar
-                websiteUrl={company?.website_url}
-                companyName={companyName}
-                slug={company?.slug}
-                size="md"
-              />
-              {company?.slug ? (
-                <Link
-                  href={`/?company=${encodeURIComponent(company.slug)}`}
-                  className="font-bold uppercase tracking-wider text-neutral-950 hover:underline dark:text-white"
-                >
-                  {companyName}
-                </Link>
-              ) : (
-                <span className="font-bold uppercase tracking-wider text-neutral-950 dark:text-white">
-                  {companyName}
-                </span>
-              )}
-
-              <span className="text-neutral-950/40 dark:text-white/40">·</span>
-              <time
-                dateTime={post.published_at}
-                className="text-[11px] text-neutral-950/60 dark:text-white/60"
-              >
-                {formatFullDate(post.published_at)}
-              </time>
-
-              {post.read_time && (
-                <>
-                  <span className="text-neutral-950/40 dark:text-white/40">·</span>
-                  <span className="text-[11px] text-neutral-950/60 dark:text-white/60">
-                    {post.read_time}
+            <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-neutral-950/15 pb-3.5 font-mono text-xs dark:border-white/15">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <CompanyAvatar
+                  websiteUrl={company?.website_url}
+                  companyName={companyName}
+                  slug={company?.slug}
+                  size="md"
+                />
+                {company?.slug ? (
+                  <Link
+                    href={`/?company=${encodeURIComponent(company.slug)}`}
+                    className="truncate font-bold uppercase tracking-wider text-neutral-950 hover:underline dark:text-white"
+                  >
+                    {companyName}
+                  </Link>
+                ) : (
+                  <span className="truncate font-bold uppercase tracking-wider text-neutral-950 dark:text-white">
+                    {companyName}
                   </span>
-                </>
-              )}
+                )}
+              </div>
+
+              <div className="flex shrink-0 items-center gap-2 text-[11px] text-neutral-950/60 dark:text-white/60">
+                <time dateTime={post.published_at}>
+                  {formatFullDate(post.published_at)}
+                </time>
+
+                {post.read_time && (
+                  <>
+                    <span className="text-neutral-950/40 dark:text-white/40">·</span>
+                    <span>{post.read_time}</span>
+                  </>
+                )}
+              </div>
             </div>
 
             {/* Headline */}

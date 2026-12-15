@@ -1,24 +1,10 @@
 "use client";
 
-import { useAuth } from "@/lib/auth-context";
 import DecryptedText from "@/components/decrypted-text";
 
-interface HeroProps {
-  initialIsLoggedIn?: boolean;
-}
-
-export function Hero({ initialIsLoggedIn }: HeroProps) {
-  const { user, isLoading } = useAuth();
-
-  // If user is logged in (either confirmed by server on mount, or by client auth state), hide hero
-  const isLoggedIn = user !== null || (initialIsLoggedIn && isLoading);
-
-  if (isLoggedIn) {
-    return null;
-  }
-
+export function Hero() {
   return (
-    <header className="flex min-h-[46vh] flex-col justify-center pb-10 pt-4 sm:min-h-[48vh] sm:pb-14 sm:pt-6">
+    <header className="flex flex-col justify-center pb-8 pt-4 sm:pb-11 sm:pt-6">
       <h1 className="max-w-4xl text-4xl font-bold tracking-tight text-neutral-950 sm:text-6xl lg:text-7xl dark:text-white leading-[1.04]">
         Engineering Blogs,{" "}
         <DecryptedText

@@ -58,49 +58,6 @@ export default async function PostOpenGraphImage({
           boxSizing: "border-box",
         }}
       >
-        {/* Masked CAD Engineering Grid */}
-        <svg
-          width="1200"
-          height="630"
-          viewBox="0 0 1200 630"
-          style={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            width: "100%",
-            height: "100%",
-          }}
-        >
-          <defs>
-            <pattern id="post-grid-minor" width="15" height="15" patternUnits="userSpaceOnUse">
-              <path
-                d="M 15 0 L 0 0 0 15"
-                fill="none"
-                stroke="rgba(255, 255, 255, 0.035)"
-                strokeWidth="1"
-              />
-            </pattern>
-            <pattern id="post-grid-major" width="60" height="60" patternUnits="userSpaceOnUse">
-              <rect width="60" height="60" fill="url(#post-grid-minor)" />
-              <path
-                d="M 60 0 L 0 0 0 60"
-                fill="none"
-                stroke="rgba(255, 255, 255, 0.09)"
-                strokeWidth="1"
-              />
-            </pattern>
-            <radialGradient id="post-cad-fade" cx="80%" cy="22%" r="75%" fx="80%" fy="22%">
-              <stop offset="0%" stopColor="#ffffff" stopOpacity="1" />
-              <stop offset="50%" stopColor="#ffffff" stopOpacity="0.4" />
-              <stop offset="100%" stopColor="#000000" stopOpacity="0" />
-            </radialGradient>
-            <mask id="post-cad-mask">
-              <rect width="1200" height="630" fill="url(#post-cad-fade)" />
-            </mask>
-          </defs>
-          <rect width="1200" height="630" fill="url(#post-grid-major)" mask="url(#post-cad-mask)" />
-        </svg>
-
         {/* Top Bar: Internals Brand + Company / Read Time */}
         <div
           style={{

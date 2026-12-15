@@ -35,7 +35,7 @@ export function Header() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-neutral-950/15 bg-[#f4f3ef]/80 backdrop-blur-md dark:border-white/15 dark:bg-[#080808]/90">
+    <header className="sticky top-0 z-40 w-full bg-[#f4f3ef]/80 backdrop-blur-md dark:bg-[#080808]/90">
       <Container size="default" className="flex h-13 items-center justify-between gap-4">
 
         {/* Brand */}

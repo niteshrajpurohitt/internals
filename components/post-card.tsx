@@ -2,11 +2,13 @@
 
 import { motion } from "motion/react";
 import { PostWithCompany } from "@/lib/types";
+import { getCompanyAccentRgb } from "@/lib/company-color";
 import { CompanyAvatar } from "./company-avatar";
 import { PostActionBar } from "./post-action-bar";
 
 interface PostCardProps {
   post: PostWithCompany;
+  animateEntrance?: boolean;
 }
 
 function getRelativeTime(dateString: string): string {
@@ -30,9 +32,10 @@ function getRelativeTime(dateString: string): string {
   }
 }
 
-export function PostCard({ post }: PostCardProps) {
+export function PostCard({ post, animateEntrance = false }: PostCardProps) {
   const company = post.company || post.companies;
   const companyName = company?.name || "Engineering";
+  const accentRgb = getCompanyAccentRgb(company?.slug, post.company_id, companyName);
   const safeSourceUrl =
     post.source_url && /^https?:\/\//i.test(post.source_url)
       ? post.source_url
@@ -40,12 +43,20 @@ export function PostCard({ post }: PostCardProps) {
 
   return (
     <motion.article
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.15 }}
-      className="group cad-crosshair relative flex flex-col justify-between border border-neutral-950/20 bg-white p-4 transition-colors duration-150 hover:border-neutral-950/50 sm:p-4.5 dark:border-white/20 dark:bg-[#111111] dark:hover:border-white/50"
+      initial={animateEntrance ? { opacity: 0, scale: 0.992 } : false}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+      className="group relative flex flex-col justify-between overflow-hidden border border-neutral-950/20 bg-white p-4 transition-colors duration-150 hover:border-neutral-950/50 sm:p-4.5 dark:border-white/20 dark:bg-[#111111] dark:hover:border-white/50"
     >
-      <div className="flex flex-1 flex-col">
+      <div
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-11 opacity-75 transition-opacity duration-200 group-hover:opacity-100 dark:opacity-50 dark:group-hover:opacity-80"
+        style={{
+          background: `linear-gradient(to top, rgba(${accentRgb}, 0.24) 0%, rgba(${accentRgb}, 0.08) 55%, transparent 100%)`,
+        }}
+        aria-hidden="true"
+      />
+
+      <div className="relative z-[1] flex flex-1 flex-col">
         {/* Header metadata strip */}
         <div className="flex flex-wrap items-center gap-2 border-b border-neutral-950/15 pb-2.5 font-mono text-xs dark:border-white/15">
           <CompanyAvatar
@@ -75,7 +86,7 @@ export function PostCard({ post }: PostCardProps) {
         </div>
 
         {/* Title (stretched link covers the card cleanly without nesting buttons inside <a>) */}
-        <h2 className="mt-3 text-[15px] font-semibold leading-snug tracking-tight text-neutral-950 transition-opacity group-hover:opacity-80 sm:text-lg dark:text-white">
+        <h2 className="mt-3 text-[15px] font-semibold leading-snug tracking-tight text-neutral-950 transition-opacity group-hover:opacity-80 sm:text-base dark:text-white">
           <a
             href={safeSourceUrl}
             target="_blank"
@@ -87,7 +98,7 @@ export function PostCard({ post }: PostCardProps) {
         </h2>
 
         {/* Summary */}
-        <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-neutral-950/70 sm:line-clamp-3 sm:text-sm dark:text-white/70">
+        <p className="mt-2 flex-1 line-clamp-3 text-xs leading-relaxed text-neutral-950/70 dark:text-white/70">
           {post.summary}
         </p>
 

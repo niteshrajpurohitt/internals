@@ -12,57 +12,17 @@
 /* ─── Custom dark variant — triggers on [data-theme="dark"] ancestor ─────── */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* ─── Grid line colors: only these need CSS vars (used in complex gradients) */
+/* ─── Crosshair & CAD dimension tokens ───────────────────────────────────── */
 :root {
-  --grid-major: rgba(10, 10, 10, 0.02);
-  --grid-minor: rgba(10, 10, 10, 0.01);
-  --dot-grid: rgba(10, 10, 10, 0.065);
   --crosshair-color: #0a0a0a;
   --cad-dim-line: rgba(10, 10, 10, 0.15);
   --cad-dim-color: rgba(10, 10, 10, 0.45);
 }
 
 [data-theme="dark"] {
-  --grid-major: rgba(255, 255, 255, 0.045);
-  --grid-minor: rgba(255, 255, 255, 0.016);
-  --dot-grid: rgba(255, 255, 255, 0.1);
   --crosshair-color: #ffffff;
   --cad-dim-line: rgba(255, 255, 255, 0.15);
   --cad-dim-color: rgba(255, 255, 255, 0.45);
-}
-
-/* ─── CAD Grid Layer with Smooth Hero Mask ─────────────────────────────────── */
-.cad-grid-layer {
-  background-position: center top;
-  background-image:
-    linear-gradient(to right,  var(--grid-major) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-major) 1px, transparent 1px),
-    linear-gradient(to right,  var(--grid-minor) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-minor) 1px, transparent 1px);
-  background-size: 60px 60px, 60px 60px, 12px 12px, 12px 12px;
-  -webkit-mask-image: radial-gradient(ellipse 680px 290px at 50% 210px, transparent 35%, rgba(0, 0, 0, 0.45) 75%, black 100%);
-  mask-image: radial-gradient(ellipse 680px 290px at 50% 210px, transparent 35%, rgba(0, 0, 0, 0.45) 75%, black 100%);
-}
-
-/* ─── CAD Modal Logo Box Grid with Soft Radial Mask ────────────────────────── */
-.cad-grid-modal {
-  background-position: center center;
-  background-image:
-    linear-gradient(to right,  rgba(10, 10, 10, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(10, 10, 10, 0.05) 1px, transparent 1px),
-    linear-gradient(to right,  rgba(10, 10, 10, 0.02) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(10, 10, 10, 0.02) 1px, transparent 1px);
-  background-size: 24px 24px, 24px 24px, 8px 8px, 8px 8px;
-  -webkit-mask-image: radial-gradient(ellipse 90% 90% at 50% 50%, black 30%, rgba(0, 0, 0, 0.35) 75%, transparent 100%);
-  mask-image: radial-gradient(ellipse 90% 90% at 50% 50%, black 30%, rgba(0, 0, 0, 0.35) 75%, transparent 100%);
-}
-
-[data-theme="dark"] .cad-grid-modal {
-  background-image:
-    linear-gradient(to right,  rgba(255, 255, 255, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
-    linear-gradient(to right,  rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
 }
 
 /* ─── Base ───────────────────────────────────────────────────────────────── */
@@ -163,6 +123,30 @@ body {
 /* ─── Utilities ──────────────────────────────────────────────────────────── */
 .no-scrollbar::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* ─── Motion tokens & skeleton pulse ─────────────────────────────────────── */
+:root {
+  --pulse-dur: 1000ms;
+}
+
+@keyframes skeletonPulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.48;
+  }
+}
+
+.skeleton-pulse {
+  animation: skeletonPulse var(--pulse-dur) linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-pulse {
+    animation: none;
+  }
+}
 
 /* ─── CAD Scanline Animation ─────────────────────────────────────────────── */
 @keyframes cadScan {

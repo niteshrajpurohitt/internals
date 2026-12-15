@@ -76,8 +76,6 @@ export default function RootLayout({
     >
       <body className="relative flex min-h-screen flex-col overflow-x-hidden font-sans text-neutral-950 antialiased dark:text-white">
         <ThemeProvider>
-          {/* Masked CAD Drafting Grid Layer */}
-          <div className="cad-grid-layer pointer-events-none fixed inset-0 z-0" aria-hidden="true" />
           <ToastProvider>
             <AuthProvider>
               <BookmarkProvider>

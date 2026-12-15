@@ -3,9 +3,18 @@
 import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { useAuth } from "@/lib/auth-context";
+import { getRandomCompanyAccentRgb } from "@/lib/company-color";
 import { Logo } from "@/components/logo";
 
 export function LoginModal() {
+  const { isLoginModalOpen } = useAuth();
+
+  if (!isLoginModalOpen) return null;
+
+  return <LoginModalDialog />;
+}
+
+function LoginModalDialog() {
   const {
     isLoginModalOpen,
     closeLoginModal,
@@ -15,6 +24,7 @@ export function LoginModal() {
     setAuthError,
   } = useAuth();
   const [loadingProvider, setLoadingProvider] = useState<"github" | "google" | null>(null);
+  const [accentRgb] = useState(() => getRandomCompanyAccentRgb());
 
   // Handle browser Back/Forward navigation cache (bfcache)
   useEffect(() => {
@@ -111,9 +121,11 @@ export function LoginModal() {
 
         {/* Top: Large Framed Logo Box */}
         <div className="relative flex h-44 sm:h-52 w-full items-center justify-center overflow-hidden border border-dashed border-neutral-950/20 bg-[#f4f3ef]/60 p-3 sm:p-4 dark:border-white/20 dark:bg-[#080808]/70">
-          {/* Subtle Masked CAD Grid Background */}
           <div
-            className="cad-grid-modal pointer-events-none absolute inset-0 z-0"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-12 opacity-75 dark:opacity-50"
+            style={{
+              background: `linear-gradient(to top, rgba(${accentRgb}, 0.24) 0%, rgba(${accentRgb}, 0.08) 55%, transparent 100%)`,
+            }}
             aria-hidden="true"
           />
           <Logo className="relative z-10 h-full w-auto max-h-full max-w-full text-neutral-950 dark:text-white" />

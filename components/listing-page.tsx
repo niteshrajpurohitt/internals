@@ -72,11 +72,11 @@ export function ListingPage({
           </div>
         </section>
 
-        <section aria-label={`${title} articles`} className="flex flex-col space-y-3.5">
+        <section aria-label={`${title} articles`} className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
           {posts.length > 0 ? (
             posts.map((post) => <PostCard key={post.id} post={post} />)
           ) : (
-            <p className="py-12 text-center font-mono text-xs uppercase text-neutral-950/60 dark:text-white/60">
+            <p className="col-span-full py-12 text-center font-mono text-xs uppercase text-neutral-950/60 dark:text-white/60">
               No articles indexed yet.
             </p>
           )}

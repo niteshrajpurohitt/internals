@@ -82,6 +82,7 @@ export function Feed({
   const { bookmarkCount, fetchSavedPosts, bookmarkedPostIds } = useBookmarks();
   const { followedCompanyIds, followedCategories, followCount, isLoadingFollows } = useFollows();
 
+  const [initialIds] = useState(() => new Set(initialPosts.map((p) => p.id)));
   const [posts, setPosts] = useState<PostWithCompany[]>(initialPosts);
   const [hasMore, setHasMore] = useState(
     totalCount ? initialPosts.length < totalCount : true
@@ -655,8 +656,8 @@ export function Feed({
         </div>
 
         <div
-          className={`flex flex-col space-y-3.5 transition-opacity duration-150 ${
-            isFiltering ? "opacity-40 pointer-events-none" : "opacity-100"
+          className={`grid grid-cols-1 gap-3.5 sm:grid-cols-2 transition-[opacity,filter] duration-300 ease-out motion-reduce:transition-none ${
+            isFiltering ? "opacity-40 blur-[1.5px] motion-reduce:blur-none pointer-events-none" : "opacity-100 blur-0"
           }`}
         >
           {displayedPosts.length > 0 ? (
@@ -664,10 +665,11 @@ export function Feed({
               <PostCard
                 key={post.id}
                 post={post}
+                animateEntrance={!initialIds.has(post.id)}
               />
             ))
           ) : filterError ? (
-            <div className="flex w-full flex-col items-center justify-center py-12 text-center">
+            <div className="col-span-full flex w-full flex-col items-center justify-center py-12 text-center">
               <div className="border border-red-500/30 bg-red-500/10 p-6 font-mono text-xs dark:border-red-400/30">
                 <div className="mb-2 font-bold uppercase tracking-wider text-red-600 dark:text-red-400">
                   Something went wrong
@@ -685,7 +687,7 @@ export function Feed({
               </div>
             </div>
           ) : (
-            <div className="flex w-full justify-center py-12">
+            <div className="col-span-full flex w-full justify-center py-12">
               <button
                 type="button"
                 onClick={handleResetFilters}

@@ -4,6 +4,7 @@ import React, { useSyncExternalStore } from "react";
 
 const noopSubscribe = () => () => {};
 import { ThemeProvider as NextThemesProvider, useTheme as useNextTheme } from "next-themes";
+import { MotionConfig } from "motion/react";
 
 export type Theme = "dark" | "light";
 
@@ -16,7 +17,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       storageKey="internals-theme"
       disableTransitionOnChange
     >
-      {children}
+      <MotionConfig reducedMotion="user">{children}</MotionConfig>
     </NextThemesProvider>
   );
 }

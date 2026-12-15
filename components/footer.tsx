@@ -71,7 +71,7 @@ export function Footer() {
         {/* Topic pages: one crawlable link per category */}
         <nav
           aria-label="Topics"
-          className="mt-6 border-t border-neutral-950/10 pt-4 text-[11px] dark:border-white/10"
+          className="mt-6 pt-2 text-[11px]"
         >
           <span className="mb-2.5 block text-[10px] font-bold uppercase tracking-wider text-neutral-950/40 dark:text-white/40">
             Topics
@@ -91,11 +91,11 @@ export function Footer() {
       </Container>
 
       {/* Full-bleed interactive wordmark */}
-      <div className="opacity-[0.15]" style={{ height: "clamp(4.5rem, 15vw, 12rem)" }}>
+      <div className="opacity-[0.15]" style={{ height: "clamp(4.5rem, 20vw, 24rem)" }}>
         <TechText
           text="Internals"
           fontWeight={700}
-          fontSize={220}
+          fontSize={600}
           letterSpacing={-0.05}
           verticalAlign="bottom"
           reveal="letter"

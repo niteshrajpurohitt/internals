@@ -152,7 +152,6 @@ export function FollowProvider({ children }: { children: React.ReactNode }) {
       }
 
       if (error) throw new Error(error.message);
-      showToast(wasFollowing ? `Unfollowed ${target.label}` : `Following ${target.label}`, "success");
     } catch (err: unknown) {
       console.warn("[Follows] Toggle failed, reverting:", err instanceof Error ? err.message : err);
       showToast("Could not update follow. Please verify connection.", "error");

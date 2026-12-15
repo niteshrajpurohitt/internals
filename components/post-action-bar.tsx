@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { Bookmark, Check, Share2 } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { useBookmarks } from "@/lib/bookmark-context";
@@ -184,16 +184,6 @@ export function PostActionBar({
             : "border-neutral-950/20 bg-white text-neutral-950/80 shadow-[0_1px_1px_rgba(10,10,10,0.04)] hover:border-neutral-950/50 hover:text-neutral-950 dark:border-white/20 dark:bg-[#080808] dark:text-white/80 dark:shadow-[0_1px_2px_rgba(0,0,0,0.8)] dark:hover:border-white/50 dark:hover:text-white"
         }`}
       >
-        {burstKey > 0 && (
-          <motion.span
-            key={`ring-${burstKey}`}
-            initial={{ scale: 1, opacity: 0.7 }}
-            animate={{ scale: 1.35, opacity: 0 }}
-            transition={{ duration: 0.38, ease: "easeOut" }}
-            className="pointer-events-none absolute -inset-px rounded-xs border border-neutral-950 dark:border-white"
-            aria-hidden="true"
-          />
-        )}
         <motion.span
           key={`icon-${burstKey}`}
           initial={burstKey > 0 ? { scale: 0.65, y: 2 } : false}
@@ -203,7 +193,23 @@ export function PostActionBar({
         >
           <Bookmark className={`${iconSize} ${isSaved ? "fill-current" : ""}`} />
         </motion.span>
-        <span>{isSaved ? "Saved" : "Save"}</span>
+        <span className="inline-flex items-center">
+          <span>Save</span>
+          <AnimatePresence initial={false}>
+            {isSaved && (
+              <motion.span
+                key="saved-d"
+                initial={{ width: 0, opacity: 0 }}
+                animate={{ width: "auto", opacity: 1 }}
+                exit={{ width: 0, opacity: 0 }}
+                transition={{ type: "spring", stiffness: 450, damping: 28 }}
+                className="inline-block overflow-hidden whitespace-nowrap"
+              >
+                d
+              </motion.span>
+            )}
+          </AnimatePresence>
+        </span>
       </motion.button>
 
       <motion.button

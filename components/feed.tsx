@@ -438,76 +438,85 @@ export function Feed({
   }, [canScrollLeft, canScrollRight]);
 
   return (
-    <div className="w-full space-y-5">
-      {/* Category Pills (Row 1: Full-width horizontal scroll with soft edge dissolve) */}
-      <div
-        ref={categoryBarRef}
-        style={scrollMaskStyle}
-        className="no-scrollbar flex w-full items-center gap-1.5 overflow-x-auto pb-1 font-mono text-xs"
-      >
-        {CATEGORIES.map((category) => {
-          const isActive = selectedCategory === category;
-          const isSaved = category === "Saved";
+    <div className="w-full space-y-4">
+      {/* Category Tabs (Row 1: Editorial typographic tabs over baseline with soft edge dissolve) */}
+      <div className="relative border-b border-neutral-950/15 dark:border-white/15">
+        <div
+          ref={categoryBarRef}
+          style={scrollMaskStyle}
+          className="no-scrollbar flex w-full items-center gap-4 overflow-x-auto font-mono text-xs sm:gap-5"
+        >
+          {CATEGORIES.map((category) => {
+            const isActive = selectedCategory === category;
+            const isSaved = category === "Saved";
 
-          return (
-            <Fragment key={category}>
-            <motion.button
-              whileTap={{ scale: 0.98 }}
-              transition={{ duration: 0.1 }}
-              onClick={() => {
-                if ((isSaved || category === "Following") && !user) {
-                  openLoginModal();
-                } else {
-                  setSelectedCategory(category);
-                  if (category === "All" && categoryBarRef.current) {
-                    categoryBarRef.current.scrollTo({ left: 0, behavior: "smooth" });
-                  }
-                }
-              }}
-              className={`inline-flex h-7 shrink-0 cursor-pointer items-center justify-center rounded-xs border px-3 text-xs font-bold uppercase whitespace-nowrap transition-opacity duration-100 ${
-                isActive
-                  ? "border-neutral-950 bg-neutral-950 text-white shadow-[0_1px_2px_rgba(0,0,0,0.16)] dark:border-white dark:bg-white dark:text-black dark:shadow-[0_0_12px_rgba(255,255,255,0.14)]"
-                  : "border-neutral-950/20 bg-white text-neutral-950/70 shadow-[0_1px_1px_rgba(10,10,10,0.04)] hover:border-neutral-950/50 hover:text-neutral-950 dark:border-white/20 dark:bg-[#111111] dark:text-white/70 dark:shadow-[0_1px_2px_rgba(0,0,0,0.8)] dark:hover:border-white/50 dark:hover:text-white"
-              }`}
-            >
-              <span className="inline-flex items-center">
-                <span>{category}</span>
-                {isSaved && (
-                  <AnimatePresence initial={false}>
-                    {user && bookmarkCount > 0 && (
-                      <motion.span
-                        key="saved-count-pill"
-                        initial={{ width: 0, opacity: 0 }}
-                        animate={{ width: "auto", opacity: 1 }}
-                        exit={{ width: 0, opacity: 0 }}
-                        transition={{ type: "spring", stiffness: 450, damping: 28 }}
-                        className="inline-flex items-center overflow-hidden whitespace-nowrap"
-                      >
-                        <span className="pl-1">(</span>
-                        <SavedCounterRoll count={bookmarkCount} />
-                        <span>)</span>
-                      </motion.span>
+            return (
+              <Fragment key={category}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if ((isSaved || category === "Following") && !user) {
+                      openLoginModal();
+                    } else {
+                      setSelectedCategory(category);
+                      if (category === "All" && categoryBarRef.current) {
+                        categoryBarRef.current.scrollTo({ left: 0, behavior: "smooth" });
+                      }
+                    }
+                  }}
+                  className={`relative shrink-0 cursor-pointer pt-1 pb-2.5 text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-colors duration-150 ${
+                    isActive
+                      ? "text-neutral-950 dark:text-white"
+                      : "text-neutral-950/50 hover:text-neutral-950/85 dark:text-white/50 dark:hover:text-white/85"
+                  }`}
+                >
+                  <span className="inline-flex items-center">
+                    <span>{category}</span>
+                    {isSaved && (
+                      <AnimatePresence initial={false}>
+                        {user && bookmarkCount > 0 && (
+                          <motion.span
+                            key="saved-count-pill"
+                            initial={{ width: 0, opacity: 0 }}
+                            animate={{ width: "auto", opacity: 1 }}
+                            exit={{ width: 0, opacity: 0 }}
+                            transition={{ type: "spring", stiffness: 450, damping: 28 }}
+                            className="inline-flex items-center overflow-hidden whitespace-nowrap"
+                          >
+                            <span className="pl-1">(</span>
+                            <SavedCounterRoll count={bookmarkCount} />
+                            <span>)</span>
+                          </motion.span>
+                        )}
+                      </AnimatePresence>
                     )}
-                  </AnimatePresence>
+                  </span>
+                  {isActive && (
+                    <motion.span
+                      layoutId="feed-category-underline"
+                      transition={{ type: "spring", stiffness: 500, damping: 36 }}
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-neutral-950 dark:bg-white"
+                      aria-hidden="true"
+                    />
+                  )}
+                </button>
+                {isSaved && (
+                  <span
+                    className="mb-1.5 h-3.5 w-px shrink-0 bg-neutral-950/15 dark:bg-white/15"
+                    aria-hidden="true"
+                  />
                 )}
-              </span>
-            </motion.button>
-            {isActive && categoryFollowTarget && (
-              <FollowButton variant="icon" target={categoryFollowTarget} className="-ml-0.5" />
-            )}
-            </Fragment>
-          );
-        })}
+              </Fragment>
+            );
+          })}
+        </div>
       </div>
 
       {/* Sub-Filters: Company & Duration */}
-      <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-xs">
-        <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 font-mono text-xs">
+        <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2">
           {/* Company Dropdown */}
-          <div className="flex items-center gap-1.5" ref={companyDropdownRef}>
-            <span className="font-mono text-xs font-bold uppercase tracking-wider text-neutral-950/60 dark:text-white/60">
-              Company:
-            </span>
+          <div className="flex items-center gap-2.5" ref={companyDropdownRef}>
             <div className="relative">
               <button
                 type="button"
@@ -515,12 +524,25 @@ export function Feed({
                   setCompanyDropdownOpen((prev) => !prev);
                   setDurationDropdownOpen(false);
                 }}
-                className="inline-flex h-7 cursor-pointer items-center justify-between gap-1.5 rounded-xs border border-neutral-950/20 bg-white px-2.5 font-mono text-xs font-bold uppercase tracking-wider text-neutral-950/80 shadow-[0_1px_1px_rgba(10,10,10,0.04)] transition-opacity duration-100 hover:border-neutral-950/50 hover:text-neutral-950 dark:border-white/20 dark:bg-[#111111] dark:text-white/80 dark:shadow-[0_1px_2px_rgba(0,0,0,0.8)] dark:hover:border-white/50 dark:hover:text-white"
+                className="group inline-flex cursor-pointer items-center gap-1.5 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider transition-colors"
               >
-                <span>{currentCompanyLabel}</span>
+                <span className="text-neutral-950/45 transition-colors group-hover:text-neutral-950/70 dark:text-white/45 dark:group-hover:text-white/70">
+                  Company /
+                </span>
+                <span
+                  className={
+                    selectedCompanyId !== "all" || companyDropdownOpen
+                      ? "text-neutral-950 dark:text-white"
+                      : "text-neutral-950/75 transition-colors group-hover:text-neutral-950 dark:text-white/75 dark:group-hover:text-white"
+                  }
+                >
+                  {currentCompanyLabel}
+                </span>
                 <ChevronDown
-                  className={`h-3 w-3 shrink-0 text-neutral-950/60 transition-transform duration-150 dark:text-white/60 ${
-                    companyDropdownOpen ? "rotate-180" : ""
+                  className={`h-3 w-3 shrink-0 transition-transform duration-150 ${
+                    companyDropdownOpen
+                      ? "rotate-180 text-neutral-950 dark:text-white"
+                      : "text-neutral-950/45 group-hover:text-neutral-950 dark:text-white/45 dark:group-hover:text-white"
                   }`}
                 />
               </button>
@@ -572,14 +594,16 @@ export function Feed({
                 )}
               </AnimatePresence>
             </div>
-            {companyFollowTarget && <FollowButton variant="icon" target={companyFollowTarget} />}
+            {companyFollowTarget && <FollowButton variant="inline" target={companyFollowTarget} />}
           </div>
+
+          <span
+            className="h-3.5 w-px shrink-0 bg-neutral-950/15 dark:bg-white/15"
+            aria-hidden="true"
+          />
 
           {/* Duration Dropdown */}
           <div className="flex items-center gap-1.5" ref={durationDropdownRef}>
-            <span className="font-mono text-xs font-bold uppercase tracking-wider text-neutral-950/60 dark:text-white/60">
-              Duration:
-            </span>
             <div className="relative">
               <button
                 type="button"
@@ -587,12 +611,25 @@ export function Feed({
                   setDurationDropdownOpen((prev) => !prev);
                   setCompanyDropdownOpen(false);
                 }}
-                className="inline-flex h-7 cursor-pointer items-center justify-between gap-1.5 rounded-xs border border-neutral-950/20 bg-white px-2.5 font-mono text-xs font-bold uppercase tracking-wider text-neutral-950/80 shadow-[0_1px_1px_rgba(10,10,10,0.04)] transition-opacity duration-100 hover:border-neutral-950/50 hover:text-neutral-950 dark:border-white/20 dark:bg-[#111111] dark:text-white/80 dark:shadow-[0_1px_2px_rgba(0,0,0,0.8)] dark:hover:border-white/50 dark:hover:text-white"
+                className="group inline-flex cursor-pointer items-center gap-1.5 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider transition-colors"
               >
-                <span>{currentDurationLabel}</span>
+                <span className="text-neutral-950/45 transition-colors group-hover:text-neutral-950/70 dark:text-white/45 dark:group-hover:text-white/70">
+                  Duration /
+                </span>
+                <span
+                  className={
+                    selectedDuration !== "all" || durationDropdownOpen
+                      ? "text-neutral-950 dark:text-white"
+                      : "text-neutral-950/75 transition-colors group-hover:text-neutral-950 dark:text-white/75 dark:group-hover:text-white"
+                  }
+                >
+                  {currentDurationLabel}
+                </span>
                 <ChevronDown
-                  className={`h-3 w-3 shrink-0 text-neutral-950/60 transition-transform duration-150 dark:text-white/60 ${
-                    durationDropdownOpen ? "rotate-180" : ""
+                  className={`h-3 w-3 shrink-0 transition-transform duration-150 ${
+                    durationDropdownOpen
+                      ? "rotate-180 text-neutral-950 dark:text-white"
+                      : "text-neutral-950/45 group-hover:text-neutral-950 dark:text-white/45 dark:group-hover:text-white"
                   }`}
                 />
               </button>
@@ -634,27 +671,24 @@ export function Feed({
 
         </div>
 
-        {(selectedCategory !== "All" || selectedCompanyId !== "all" || selectedDuration !== "all" || searchQuery) && (
-          <button
-            onClick={handleResetFilters}
-            className="flex cursor-pointer items-center gap-1 text-neutral-950/60 underline transition-colors hover:text-neutral-950 dark:text-white/60 dark:hover:text-white"
-          >
-            Reset filters
-          </button>
+        {(categoryFollowTarget || selectedCategory !== "All" || selectedCompanyId !== "all" || selectedDuration !== "all" || searchQuery) && (
+          <div className="flex items-center gap-4">
+            {categoryFollowTarget && <FollowButton variant="inline" target={categoryFollowTarget} />}
+            {(selectedCategory !== "All" || selectedCompanyId !== "all" || selectedDuration !== "all" || searchQuery) && (
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className="cursor-pointer font-mono text-[11px] font-bold uppercase tracking-wider text-neutral-950/45 transition-colors hover:text-neutral-950 dark:text-white/45 dark:hover:text-white"
+              >
+                Reset
+              </button>
+            )}
+          </div>
         )}
       </div>
 
       {/* Post List */}
       <div className="relative">
-        {/* Subtle CAD Scanline Indicator */}
-        <div
-          className={`absolute -top-2 left-0 right-0 h-[1.5px] overflow-hidden bg-neutral-950/10 transition-opacity duration-150 dark:bg-white/10 ${
-            isFiltering ? "opacity-100" : "opacity-0 pointer-events-none"
-          }`}
-        >
-          <div className="cad-scanline-active h-full w-1/4 bg-neutral-950 dark:bg-white" />
-        </div>
-
         <div
           className={`grid grid-cols-1 gap-3.5 sm:grid-cols-2 transition-[opacity,filter] duration-300 ease-out motion-reduce:transition-none ${
             isFiltering ? "opacity-40 blur-[1.5px] motion-reduce:blur-none pointer-events-none" : "opacity-100 blur-0"

@@ -9,11 +9,16 @@ export const size = {
 };
 export const contentType = "image/png";
 
+const staticAssets = Promise.all([
+  readFile(join(process.cwd(), "assets/fonts/IBMPlexSans-Bold.woff")),
+  readFile(join(process.cwd(), "assets/fonts/IBMPlexMono-Medium.woff")),
+  readFile(join(process.cwd(), "public/images/hero-flower-dither.png")).then(
+    (buf) => `data:image/png;base64,${buf.toString("base64")}`
+  ),
+]);
+
 export default async function OpenGraphImage() {
-  const [ibmPlexSansBold, ibmPlexMonoMedium] = await Promise.all([
-    readFile(join(process.cwd(), "assets/fonts/IBMPlexSans-Bold.woff")),
-    readFile(join(process.cwd(), "assets/fonts/IBMPlexMono-Medium.woff")),
-  ]);
+  const [ibmPlexSansBold, ibmPlexMonoMedium, flowerDataUri] = await staticAssets;
 
   return new ImageResponse(
     (
@@ -25,27 +30,57 @@ export default async function OpenGraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           backgroundColor: "#080808",
-          padding: "80px 88px",
+          padding: "64px 84px",
           color: "#ffffff",
           position: "relative",
           boxSizing: "border-box",
+          overflow: "hidden",
         }}
       >
+        {/* Subtle ambient vignette behind the flower */}
+        <div
+          style={{
+            position: "absolute",
+            right: -60,
+            bottom: -60,
+            width: 600,
+            height: 600,
+            borderRadius: 9999,
+            backgroundImage:
+              "radial-gradient(circle, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 45%, rgba(8,8,8,0) 72%)",
+          }}
+        />
+
+        {/* Bayer-dithered flower on the right */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={flowerDataUri}
+          width={332}
+          height={470}
+          alt=""
+          style={{
+            position: "absolute",
+            right: 52,
+            bottom: 0,
+            opacity: 0.88,
+          }}
+        />
+
         {/* Top Header: Logo + Brand Name */}
         <div
           style={{
             display: "flex",
             alignItems: "center",
             gap: 14,
-            zIndex: 1,
           }}
         >
           {/* Internals Geometric Architecture Glyph */}
           <svg
-            width="34"
-            height="34"
+            width="30"
+            height="30"
             viewBox="168 168 688 688"
             fill="none"
+            shapeRendering="crispEdges"
             xmlns="http://www.w3.org/2000/svg"
           >
             <path
@@ -56,8 +91,8 @@ export default async function OpenGraphImage() {
           </svg>
           <span
             style={{
-              fontFamily: "IBM Plex Mono",
-              fontSize: 22,
+              fontFamily: "IBM Plex Sans",
+              fontSize: 24,
               fontWeight: 700,
               letterSpacing: "-0.02em",
               color: "#ffffff",
@@ -67,12 +102,15 @@ export default async function OpenGraphImage() {
           </span>
         </div>
 
-        {/* Core Hero Headline */}
+        {/* Core Hero Headline + Subtitle */}
         <div
           style={{
             display: "flex",
+            flex: 1,
             flexDirection: "column",
-            zIndex: 1,
+            justifyContent: "center",
+            gap: 24,
+            maxWidth: 740,
           }}
         >
           <div
@@ -81,14 +119,26 @@ export default async function OpenGraphImage() {
               fontSize: 78,
               fontWeight: 700,
               color: "#ffffff",
-              lineHeight: 1.05,
+              lineHeight: 1.04,
               letterSpacing: "-0.04em",
               display: "flex",
               flexDirection: "column",
             }}
           >
             <span>Engineering Blogs,</span>
-            <span style={{ color: "#737373" }}>Without the Noise.</span>
+            <span>Without the Noise.</span>
+          </div>
+
+          <div
+            style={{
+              fontFamily: "IBM Plex Mono",
+              fontSize: 20,
+              fontWeight: 500,
+              color: "#a3a3a3",
+              lineHeight: 1.45,
+            }}
+          >
+            Technical blogs from top engineering teams, all in one place.
           </div>
         </div>
       </div>

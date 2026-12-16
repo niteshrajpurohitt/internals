@@ -2,6 +2,8 @@ import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { findPostBySlug } from "@/lib/post-preview";
+import { getCompanyAccentRgb } from "@/lib/company-color";
+import { getCompanyDomain } from "@/lib/company-domain";
 
 export const alt = "Internals — Engineering Article Preview";
 export const size = {
@@ -10,14 +12,78 @@ export const size = {
 };
 export const contentType = "image/png";
 
-const fontAssets = Promise.all([
+const staticAssets = Promise.all([
   readFile(join(process.cwd(), "assets/fonts/IBMPlexSans-Bold.woff")),
   readFile(join(process.cwd(), "assets/fonts/IBMPlexMono-Medium.woff")),
+  readFile(join(process.cwd(), "public/images/hero-flower-dither.png")).then(
+    (buf) => `data:image/png;base64,${buf.toString("base64")}`
+  ),
 ]);
 
 function truncate(text: string, max: number): string {
   if (text.length <= max) return text;
   return `${text.slice(0, max - 1).trimEnd()}…`;
+}
+
+function formatPublishedDate(dateString?: string | null): string {
+  if (!dateString) return "";
+  try {
+    const parsed = new Date(dateString);
+    if (isNaN(parsed.getTime())) return "";
+    return parsed
+      .toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      })
+      .toUpperCase();
+  } catch {
+    return "";
+  }
+}
+
+function getSourceHost(sourceUrl?: string | null): string {
+  if (!sourceUrl) return "";
+  try {
+    return new URL(sourceUrl).hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+}
+
+const SATORI_IMAGE_TYPES = new Set([
+  "image/png",
+  "image/jpeg",
+  "image/jpg",
+  "image/gif",
+  "image/svg+xml",
+]);
+
+async function fetchCompanyLogoDataUri(domain: string): Promise<string | null> {
+  if (!domain) return null;
+  try {
+    const res = await fetch(
+      `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`,
+      {
+        headers: {
+          "User-Agent": "Mozilla/5.0 (compatible; InternalsOG/1.0)",
+        },
+        signal: AbortSignal.timeout(3500),
+        next: { revalidate: 86400 },
+      }
+    );
+    if (!res.ok) return null;
+
+    const rawType = (res.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+    if (!SATORI_IMAGE_TYPES.has(rawType)) return null;
+
+    const buf = await res.arrayBuffer();
+    if (buf.byteLength === 0 || buf.byteLength > 256 * 1024) return null;
+
+    return `data:${rawType};base64,${Buffer.from(buf).toString("base64")}`;
+  } catch {
+    return null;
+  }
 }
 
 export default async function PostOpenGraphImage({
@@ -26,21 +92,28 @@ export default async function PostOpenGraphImage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const [post, [ibmPlexSansBold, ibmPlexMonoMedium]] = await Promise.all([
+  const [post, [ibmPlexSansBold, ibmPlexMonoMedium, flowerDataUri]] = await Promise.all([
     findPostBySlug(slug),
-    fontAssets,
+    staticAssets,
   ]);
 
-  const companyName = (post?.company || post?.companies)?.name || "Engineering";
+  const company = post?.company || post?.companies;
+  const companyName = company?.name || "Engineering";
+  const companyInitial = companyName.charAt(0).toUpperCase();
+  const accentRgb = getCompanyAccentRgb(company?.slug, post?.company_id, companyName);
+  const companyDomain = getCompanyDomain(company?.website_url, company?.slug);
+  const logoDataUri = await fetchCompanyLogoDataUri(companyDomain);
+
   const headline = truncate(post?.title || "Internals — Engineering Blogs, Without the Noise", 110);
   const summary = truncate(
     post?.summary ||
       "Technical deep dives, postmortems, and architecture lessons from top engineering teams.",
-    190
+    185
   );
-  const tags = (post?.tags || []).slice(0, 3);
   const readTime = post?.read_time || "";
-  const titleFontSize = headline.length > 75 ? 46 : headline.length > 48 ? 54 : 62;
+  const publishedDate = formatPublishedDate(post?.published_at);
+  const sourceHost = getSourceHost(post?.source_url);
+  const titleFontSize = headline.length > 78 ? 50 : headline.length > 48 ? 58 : 66;
 
   return new ImageResponse(
     (
@@ -52,75 +125,118 @@ export default async function PostOpenGraphImage({
           flexDirection: "column",
           justifyContent: "space-between",
           backgroundColor: "#080808",
-          padding: "64px 76px",
+          padding: "56px 76px",
           color: "#ffffff",
           position: "relative",
           boxSizing: "border-box",
+          overflow: "hidden",
         }}
       >
-        {/* Top Bar: Internals Brand + Company / Read Time */}
+        {/* Subtle company accent glow */}
+        <div
+          style={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: 220,
+            backgroundImage: `linear-gradient(to top, rgba(${accentRgb}, 0.22) 0%, rgba(${accentRgb}, 0.06) 55%, rgba(${accentRgb}, 0) 100%)`,
+          }}
+        />
+
+        {/* Subtle dithered flower watermark */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={flowerDataUri}
+          width={230}
+          height={326}
+          alt=""
+          style={{
+            position: "absolute",
+            right: 48,
+            bottom: 68,
+            opacity: 0.16,
+          }}
+        />
+
+        {/* Main Content: Company Eyebrow + Bigger Headline + Summary */}
         <div
           style={{
             display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            width: "100%",
+            flex: 1,
+            flexDirection: "column",
+            justifyContent: "center",
+            gap: 20,
+            maxWidth: 860,
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            <svg width="30" height="30" viewBox="168 168 688 688" fill="none">
-              <path
-                d="M168.01 168.01H320.76V243.4H168.01Zm267.41 0H855.99V243.4H435.42Zm-267.41 84.2H320.76V419.53H168.01Zm267.41 0H855.99V419.53H703.24V320.67H588.58v98.86H435.42ZM168.01 428.34H320.76V595.66H168.01Zm267.41 0H588.58V595.66H435.42Zm267.82 0H855.99V595.66H703.24ZM168.01 604.47H320.76V771.79H168.01Zm267.41 0H588.58V771.79H435.42Zm267.82 0H855.99V771.79H703.24ZM168.01 780.6H320.76v75.39H168.01Zm267.41 0H588.58v75.39H435.42Zm267.82 0H855.99v75.39H703.24Z"
-                fill="#ffffff"
-                fillRule="evenodd"
-              />
-            </svg>
-            <span
-              style={{
-                fontFamily: "IBM Plex Mono",
-                fontSize: 20,
-                fontWeight: 500,
-                color: "#ffffff",
-              }}
-            >
-              Internals
-            </span>
-          </div>
-
+          {/* Company Eyebrow */}
           <div
             style={{
               display: "flex",
               alignItems: "center",
               gap: 12,
-              fontFamily: "JetBrains Mono",
+              fontFamily: "IBM Plex Mono",
               fontSize: 17,
-              color: "#d4d4d4",
-              border: "1px solid rgba(255,255,255,0.22)",
-              borderRadius: 2,
-              backgroundColor: "rgba(17,17,17,0.9)",
-              padding: "8px 16px",
+              fontWeight: 500,
             }}
           >
-            <span style={{ color: "#ffffff", textTransform: "uppercase" }}>{companyName}</span>
-            {readTime ? <span style={{ color: "#737373" }}>· {readTime}</span> : null}
+            {logoDataUri ? (
+              <div
+                style={{
+                  width: 30,
+                  height: 30,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  borderRadius: 9999,
+                  border: "1px solid rgba(255,255,255,0.22)",
+                  backgroundColor: "#ffffff",
+                  overflow: "hidden",
+                }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={logoDataUri}
+                  width={30}
+                  height={30}
+                  alt=""
+                  style={{ objectFit: "cover", borderRadius: 9999 }}
+                />
+              </div>
+            ) : (
+              <div
+                style={{
+                  width: 30,
+                  height: 30,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  borderRadius: 9999,
+                  border: `1px solid rgba(${accentRgb}, 0.55)`,
+                  backgroundColor: `rgba(${accentRgb}, 0.16)`,
+                  color: "#ffffff",
+                  fontSize: 14,
+                }}
+              >
+                {companyInitial}
+              </div>
+            )}
+            <span style={{ color: "#ffffff", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+              {companyName}
+            </span>
+            {readTime ? (
+              <span style={{ color: "#8a8a8a" }}>· {readTime.toUpperCase()}</span>
+            ) : null}
           </div>
-        </div>
 
-        {/* Main Content: Headline + Summary */}
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: 20,
-          }}
-        >
           <div
             style={{
               fontFamily: "IBM Plex Sans",
               fontSize: titleFontSize,
               fontWeight: 700,
               color: "#ffffff",
-              lineHeight: 1.12,
+              lineHeight: 1.08,
               letterSpacing: "-0.03em",
             }}
           >
@@ -128,18 +244,18 @@ export default async function PostOpenGraphImage({
           </div>
           <div
             style={{
-              fontFamily: "JetBrains Mono",
-              fontSize: 20,
+              fontFamily: "IBM Plex Mono",
+              fontSize: 18,
               fontWeight: 500,
               color: "#a3a3a3",
-              lineHeight: 1.45,
+              lineHeight: 1.5,
             }}
           >
             {summary}
           </div>
         </div>
 
-        {/* Bottom Bar: Tags + Domain */}
+        {/* Bottom Bar: Published Date / Source Host + Domain */}
         <div
           style={{
             display: "flex",
@@ -147,38 +263,19 @@ export default async function PostOpenGraphImage({
             justifyContent: "space-between",
             width: "100%",
             borderTop: "1px solid rgba(255,255,255,0.14)",
-            paddingTop: 22,
+            paddingTop: 20,
+            fontFamily: "IBM Plex Mono",
+            fontSize: 15,
+            fontWeight: 500,
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            {tags.map((tag) => (
-              <span
-                key={tag}
-                style={{
-                  fontFamily: "IBM Plex Mono",
-                  fontSize: 14,
-                  color: "#d4d4d4",
-                  border: "1px solid rgba(255,255,255,0.2)",
-                  borderRadius: 2,
-                  backgroundColor: "#111111",
-                  padding: "6px 12px",
-                  textTransform: "uppercase",
-                }}
-              >
-                {tag}
-              </span>
-            ))}
+          <div style={{ display: "flex", alignItems: "center", gap: 12, color: "#8a8a8a" }}>
+            {publishedDate ? <span>{publishedDate}</span> : null}
+            {publishedDate && sourceHost ? <span style={{ color: "#525252" }}>·</span> : null}
+            {sourceHost ? <span style={{ color: "#a3a3a3" }}>{sourceHost}</span> : null}
           </div>
 
-          <span
-            style={{
-              fontFamily: "JetBrains Mono",
-              fontSize: 15,
-              color: "#737373",
-            }}
-          >
-            internals.niteshrajpurohit.in
-          </span>
+          <span style={{ color: "#a3a3a3" }}>internals.niteshrajpurohit.in</span>
         </div>
       </div>
     ),

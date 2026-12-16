@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { findPostBySlug } from "@/lib/post-preview";
 import { getRelatedPosts } from "@/lib/supabase";
 import { getCompanyAccentRgb } from "@/lib/company-color";
-import { categoryToSlug, isTopicCategory } from "@/lib/feed-filters";
 import { Container } from "@/components/container";
 import { Footer } from "@/components/footer";
 import { CompanyAvatar } from "@/components/company-avatar";
@@ -29,11 +28,13 @@ function formatFullDate(dateString: string): string {
   }
 }
 
-function getTagHref(tag: string): string {
-  if (isTopicCategory(tag)) {
-    return `/category/${categoryToSlug(tag)}`;
+function getSourceHost(sourceUrl?: string | null): string {
+  if (!sourceUrl || !/^https?:\/\//i.test(sourceUrl)) return "";
+  try {
+    return new URL(sourceUrl).hostname.replace(/^www\./, "");
+  } catch {
+    return "";
   }
-  return `/?q=${encodeURIComponent(tag)}`;
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
@@ -76,6 +77,7 @@ export default async function PostPreviewPage({ params }: { params: Params }) {
   const accentRgb = getCompanyAccentRgb(company?.slug, post.company_id, companyName);
   const safeSourceUrl =
     post.source_url && /^https?:\/\//i.test(post.source_url) ? post.source_url : "#";
+  const sourceHost = getSourceHost(post.source_url);
 
   const related = await getRelatedPosts(post, 4).catch(() => []);
   const allSameCompany = related.length > 0 && related.every((r) => r.company_id === post.company_id);
@@ -145,6 +147,13 @@ export default async function PostPreviewPage({ params }: { params: Params }) {
                     <span>{post.read_time}</span>
                   </>
                 )}
+
+                {sourceHost && (
+                  <>
+                    <span className="text-neutral-950/40 dark:text-white/40">·</span>
+                    <span>{sourceHost}</span>
+                  </>
+                )}
               </div>
             </div>
 
@@ -157,22 +166,6 @@ export default async function PostPreviewPage({ params }: { params: Params }) {
             <p className="mt-4 text-sm leading-relaxed text-neutral-950/75 sm:text-base dark:text-white/75">
               {post.summary}
             </p>
-
-            {/* Topic / Signal Tags */}
-            {post.tags && post.tags.length > 0 && (
-              <ul className="mt-5 flex flex-wrap gap-1.5 font-mono text-[11px]">
-                {post.tags.map((tag) => (
-                  <li key={tag}>
-                    <Link
-                      href={getTagHref(tag)}
-                      className="inline-flex h-6 items-center rounded-xs border border-neutral-950/20 bg-[#f4f3ef] px-2.5 font-bold uppercase tracking-wider text-neutral-950/75 transition-colors hover:border-neutral-950/50 hover:text-neutral-950 dark:border-white/20 dark:bg-[#080808] dark:text-white/75 dark:hover:border-white/50 dark:hover:text-white"
-                    >
-                      {tag}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
 
             {/* Actions */}
             <PostActionBar

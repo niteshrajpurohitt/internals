@@ -33,13 +33,14 @@ Every post links directly to the original publisher — zero paywalls, zero full
 - **Duration & Company Filtering**: Narrow articles by estimated reading time (_< 5 min_, _5 - 10 min_, _10+ min_) or isolate posts by engineering publication via the company selector.
 - **Shareable Filter Links**: Category, company and duration filters are written to the URL (e.g. `/?category=postmortems&company=cloudflare`), so any view can be bookmarked or shared. Shared links are rendered server-side with the filters applied and get a matching page title.
 - **Following Feed**: Signed-in readers can follow companies and categories (the `+` button next to the selected filter, or **Follow** on a company/category page) and read posts from everything they follow under the **Following** tab.
-- **Category & Company Pages**: Pre-rendered, hourly-revalidated landing pages at `/category/<slug>` and `/company/<slug>` with their own titles, descriptions and canonical URLs, all listed in `sitemap.xml` for search engines.
+- **Category, Company & Post Pages**: Pre-rendered, hourly-revalidated pages at `/category/<slug>`, `/company/<slug>`, and `/post/<slug>` with dedicated titles, descriptions, canonical URLs, and dynamic OG/Twitter card images, listed in `sitemap.xml` for search engines.
 - **Publisher Favicon Proxy & Edge Caching**: Dedicated `/api/favicon` route serving 64px publisher icons exclusively for allowlisted company domains with a 30-day edge CDN cache TTL to reduce latency and protect client privacy.
-- **Zero-Flash Light & Dark Mode**: Persistent light and dark themes powered by `next-themes` with system preference fallback and no initial paint flash.
+- **Zero-Flash Light & Dark Mode**: Persistent dark-first and light themes powered by `next-themes` with zero initial paint flash.
 - **Smart Feed Interleaving**: Company-aware round-robin feed distribution that ensures high-volume publications do not dominate the main feed.
 - **Cross-Device Bookmarking**: Save articles to your private reading list with GitHub or Google authentication, featuring physics-based stacked toasts and an animated rolling saved counter.
 - **Tested Signal Filter**: A [Vitest](https://vitest.dev/) suite covers the marketing veto rules, category tagging, title/summary cleanup, filter URLs and feed interleaving.
-- **CAD Architectural Design**: Minimalist technical aesthetic built with custom CAD dimension lines, corner markers, Space Grotesk, and JetBrains Mono.
+- **Interactive WebGL Dither Artwork**: Zero-dependency WebGL 8×8 Bayer-dithered hero flower with a stem-to-bloom entrance, subtle traveling light wave, drifting pollen particles, and a pixel-dithered butterfly that glides in on hover.
+- **Technical Architectural Design**: Minimalist monochrome aesthetic with hairline framing, subtle brand-tinted card gradients, IBM Plex Sans, and IBM Plex Mono.
 - **Automated Sync Engine**: Background ingestion pipeline running via GitHub Actions on a 6-hour cron schedule with secure bearer token authorization.
 - **High-Concurrency Edge Caching**: Native Vercel Edge caching with `stale-while-revalidate` on feed APIs to protect PostgreSQL database connections during viral traffic spikes.
 - **Privacy-Friendly Analytics**: Built-in Vercel Analytics tracking pageviews and referrers with zero tracking cookies.
@@ -52,12 +53,12 @@ Every post links directly to the original publisher — zero paywalls, zero full
 - **Database & Auth**: [Supabase](https://supabase.com/) (PostgreSQL, Row Level Security, `@supabase/ssr`)
 - **Feed Ingestion**: [rss-parser](https://github.com/rbren/rss-parser) + custom scraping handlers
 - **Styling & Theme**: [Tailwind CSS v4](https://tailwindcss.com/) & [next-themes](https://github.com/pacocoursey/next-themes)
-- **Animations**: [Motion](https://motion.dev/)
+- **Animations & Graphics**: [Motion](https://motion.dev/), custom zero-dependency WebGL shaders, and HTML5 Canvas
 - **Testing**: [Vitest](https://vitest.dev/)
 - **Icons**: [Lucide React](https://lucide.dev/)
 - **Analytics**: [Vercel Analytics](https://vercel.com/analytics)
 - **Security**: Content Security Policy (CSP), `X-Frame-Options: DENY`, strict referrer policies
-- **Typography**: Space Grotesk & JetBrains Mono
+- **Typography**: IBM Plex Sans & IBM Plex Mono
 
 ---
 

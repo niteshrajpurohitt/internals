@@ -106,9 +106,7 @@ export default async function OpenGraphImage() {
         <div
           style={{
             display: "flex",
-            flex: 1,
             flexDirection: "column",
-            justifyContent: "center",
             gap: 24,
             maxWidth: 740,
           }}
